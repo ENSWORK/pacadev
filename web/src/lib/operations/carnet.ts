@@ -146,3 +146,150 @@ export async function ecrireDecision(
   })
   return sortie.trim().split('\n').pop() === '1'
 }
+
+// ---------------------------------------------------------------------------
+// Vue 1 : chronologie du travail. Lecture seule.
+// L ecart avec l evenement precedent de la MEME mission est calcule en base
+// (fonction de fenetrage), ce qui rend visible une attente a un jalon.
+// ---------------------------------------------------------------------------
+
+export interface LigneChronologie {
+  event_id: number
+  ts: number
+  jour: string
+  heure: string
+  mission_id: string
+  titre: string
+  acteur: string
+  type: string
+  details: string
+  ecart_s: number
+}
+
+const SQL_CHRONOLOGIE = `
+WITH base AS (
+  SELECT e.event_id, e.horodatage, e.mission_id, e.acteur, e.type_evenement, e.details,
+         coalesce(extract(epoch FROM (e.horodatage
+           - lag(e.horodatage) OVER (PARTITION BY e.mission_id
+                                     ORDER BY e.horodatage, e.event_id)))::bigint, 0) AS ecart_s
+    FROM mission_events e
+)
+SELECT coalesce(json_agg(x ORDER BY x.ts DESC, x.event_id DESC), '[]'::json)::text FROM (
+  SELECT b.event_id,
+         extract(epoch FROM b.horodatage)::bigint          AS ts,
+         to_char(b.horodatage, 'YYYY-MM-DD')               AS jour,
+         to_char(b.horodatage, 'HH24:MI:SS')               AS heure,
+         b.mission_id,
+         coalesce(m.titre, b.mission_id)                   AS titre,
+         coalesce(b.acteur, '')                            AS acteur,
+         b.type_evenement                                  AS type,
+         left(replace(coalesce(b.details, ''), chr(10), ' '), 240) AS details,
+         b.ecart_s
+    FROM base b
+    LEFT JOIN missions m ON m.mission_id = b.mission_id
+   ORDER BY b.horodatage DESC, b.event_id DESC
+   LIMIT 300
+) x;
+`
+
+export async function lireChronologie(): Promise<LigneChronologie[]> {
+  const brut = (await psql(SQL_CHRONOLOGIE)).trim()
+  if (!brut) return []
+  return JSON.parse(brut) as LigneChronologie[]
+}
+
+// ---------------------------------------------------------------------------
+// Vue 2 : depenses en jetons. Lecture seule.
+// Les jetons ne sont pas une colonne du carnet : l orchestrateur les ecrit
+// dans le texte de l evenement etape_terminee, sous la forme
+//   [etape] role (modele) - ENTREE/SORTIE jetons : ...
+// On les extrait par motif. Un evenement qui ne suit pas cette forme est
+// ignore : rien n est devine, rien n est estime.
+// ---------------------------------------------------------------------------
+
+export interface DepenseRole {
+  role: string
+  modeles: string
+  etapes: number
+  entree: number
+  sortie: number
+  total: number
+}
+
+export interface DepenseMission {
+  mission_id: string
+  titre: string
+  etapes: number
+  total: number
+}
+
+export interface DepenseEtape {
+  ts: number
+  quand: string
+  mission_id: string
+  etape: string
+  role: string
+  modele: string
+  entree: number
+  sortie: number
+  total: number
+}
+
+export interface Depenses {
+  par_role: DepenseRole[]
+  par_mission: DepenseMission[]
+  detail: DepenseEtape[]
+  totaux: { etapes: number; entree: number; sortie: number; total: number }
+}
+
+const SQL_DEPENSES = String.raw`
+WITH brut AS (
+  SELECT e.mission_id, e.horodatage,
+         regexp_match(coalesce(e.details, ''),
+           '^\[([^\]]+)\]\s+([^\s(]+)\s+\(([^)]+)\)[^0-9]+([0-9]+)/([0-9]+)\s+jetons') AS p
+    FROM mission_events e
+   WHERE e.type_evenement = 'etape_terminee'
+), lignes AS (
+  SELECT mission_id, horodatage,
+         p[1] AS etape, p[2] AS role, p[3] AS modele,
+         (p[4])::bigint AS entree, (p[5])::bigint AS sortie
+    FROM brut
+   WHERE p IS NOT NULL
+)
+SELECT json_build_object(
+  'par_role', (SELECT coalesce(json_agg(r ORDER BY r.total DESC), '[]'::json) FROM (
+      SELECT role,
+             string_agg(DISTINCT modele, ', ')       AS modeles,
+             count(*)::int                           AS etapes,
+             sum(entree)::bigint                     AS entree,
+             sum(sortie)::bigint                     AS sortie,
+             (sum(entree) + sum(sortie))::bigint     AS total
+        FROM lignes GROUP BY role) r),
+  'par_mission', (SELECT coalesce(json_agg(q ORDER BY q.total DESC), '[]'::json) FROM (
+      SELECT l.mission_id,
+             coalesce(m.titre, l.mission_id)           AS titre,
+             count(*)::int                             AS etapes,
+             (sum(l.entree) + sum(l.sortie))::bigint   AS total
+        FROM lignes l LEFT JOIN missions m ON m.mission_id = l.mission_id
+       GROUP BY l.mission_id, m.titre) q),
+  'detail', (SELECT coalesce(json_agg(d ORDER BY d.ts DESC), '[]'::json) FROM (
+      SELECT extract(epoch FROM horodatage)::bigint         AS ts,
+             to_char(horodatage, 'YYYY-MM-DD HH24:MI')      AS quand,
+             mission_id, etape, role, modele,
+             entree, sortie, (entree + sortie)::bigint      AS total
+        FROM lignes) d),
+  'totaux', (SELECT json_build_object(
+             'etapes', count(*)::int,
+             'entree', coalesce(sum(entree), 0)::bigint,
+             'sortie', coalesce(sum(sortie), 0)::bigint,
+             'total',  coalesce(sum(entree) + sum(sortie), 0)::bigint) FROM lignes)
+)::text;
+`
+
+export async function lireDepenses(): Promise<Depenses> {
+  const brut = (await psql(SQL_DEPENSES)).trim()
+  if (!brut) {
+    return { par_role: [], par_mission: [], detail: [], totaux: { etapes: 0, entree: 0, sortie: 0, total: 0 } }
+  }
+  return JSON.parse(brut) as Depenses
+}

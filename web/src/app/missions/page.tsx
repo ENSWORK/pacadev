@@ -161,6 +161,7 @@ export default function PageMissions() {
           <p className="text-xs text-neutral-500">
             Carnet enswork_gov · {missions.length} mission(s) · lu a {lu} · rafraichi toutes les 15 s
           </p>
+          <a href="/missions/activite" className="mt-1 inline-block text-xs text-sky-400 hover:text-sky-300">Voir la chronologie et les depenses</a>
         </div>
         {enAttente.length > 0 ? (
           <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-3 py-1 text-sm text-amber-300">
