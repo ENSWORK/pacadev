@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/sidebar'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { Target, History } from 'lucide-react'
+import { Target, History, Settings } from 'lucide-react'
 import { useAppStore, type AppView } from '@/lib/store'
 import type { UserRole } from '@/lib/types'
 
@@ -31,6 +31,7 @@ const navItems: { key: AppView; label: string; icon: React.ElementType; groupe: 
   { key: 'ai', label: 'Centre IA et risque', icon: Brain, groupe: 'ENSWORK-Pilot' },
   { key: 'missions', label: 'Missions et jalons', icon: Target, groupe: 'ENSWORK-Pilot' },
   { key: 'activite', label: 'Chronologie et dépenses', icon: History, groupe: 'ENSWORK-Pilot' },
+  { key: 'outils', label: 'Outils et paramétrage', icon: Settings, groupe: 'Paramétrage' },
   { key: 'backup', label: 'Sauvegardes', icon: Shield, groupe: 'Développement' },
   { key: 'observability', label: 'Surveillance', icon: Activity, groupe: 'Développement' },
   { key: 'audit', label: 'Journal d’audit', icon: ShieldCheck, groupe: 'Développement' },
@@ -50,7 +51,7 @@ const roleColors: Record<UserRole, string> = {
   client: 'bg-slate-100 text-slate-800 dark:bg-slate-900/40 dark:text-slate-300',
 }
 
-const GROUPES = ['Développement', 'Suivi des tâches', 'ENSWORK-Pilot']
+const GROUPES = ['Développement', 'Suivi des tâches', 'ENSWORK-Pilot', 'Paramétrage']
 
 export function AppSidebar() {
   const { currentView, setCurrentView, wsConnected, unreadAlerts, userRole } = useAppStore()

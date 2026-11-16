@@ -15,6 +15,7 @@ import { ObservabilityModule } from '@/components/modules/observability'
 import { AuditModule } from '@/components/modules/audit'
 import { PilotMissionsModule } from '@/components/modules/pilot-missions'
 import { PilotActiviteModule } from '@/components/modules/pilot-activite'
+import { PilotOutilsModule } from '@/components/modules/pilot-outils'
 import { useAppStore, type AppView, type RealTicket } from '@/lib/store'
 import type { ClientData } from '@/lib/types'
 import { useWebSocket } from '@/hooks/use-websocket'
@@ -33,6 +34,7 @@ const viewComponents: Record<AppView, React.ComponentType> = {
   audit: AuditModule,
   missions: PilotMissionsModule,
   activite: PilotActiviteModule,
+  outils: PilotOutilsModule,
 }
 
 function WebSocketProvider({ children }: { children: React.ReactNode }) {
