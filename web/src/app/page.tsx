@@ -13,6 +13,8 @@ import { AICenterModule } from '@/components/modules/ai-center'
 import { BackupModule } from '@/components/modules/backup'
 import { ObservabilityModule } from '@/components/modules/observability'
 import { AuditModule } from '@/components/modules/audit'
+import { PilotMissionsModule } from '@/components/modules/pilot-missions'
+import { PilotActiviteModule } from '@/components/modules/pilot-activite'
 import { useAppStore, type AppView, type RealTicket } from '@/lib/store'
 import type { ClientData } from '@/lib/types'
 import { useWebSocket } from '@/hooks/use-websocket'
@@ -29,6 +31,8 @@ const viewComponents: Record<AppView, React.ComponentType> = {
   backup: BackupModule,
   observability: ObservabilityModule,
   audit: AuditModule,
+  missions: PilotMissionsModule,
+  activite: PilotActiviteModule,
 }
 
 function WebSocketProvider({ children }: { children: React.ReactNode }) {

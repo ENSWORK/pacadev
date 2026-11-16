@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { UserRole, ClientData } from './types';
 
-export type AppView = 'dashboard' | 'clients' | 'workspace' | 'operations' | 'pipeline' | 'ai' | 'backup' | 'observability' | 'audit';
+export type AppView = 'dashboard' | 'clients' | 'workspace' | 'operations' | 'pipeline' | 'ai' | 'backup' | 'observability' | 'audit' | 'missions' | 'activite';
 export type ClientTab = 'fiche' | 'modules' | 'branches' | 'tickets' | 'versions' | 'health';
 export type WorkspaceTab = 'tickets' | 'workstarter' | 'workflow';
 
