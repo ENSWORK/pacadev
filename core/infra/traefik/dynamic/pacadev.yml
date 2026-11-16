@@ -5,7 +5,6 @@
 #   - pacadev.local / web.pacadev.local → Interface Web PACADEV (Next.js)
 #   - ws.pacadev.local                  → WebSocket service PACADEV (Socket.io)
 #   - dashboard.pacadev.local           → Streamlit operator dashboard (Phase 6)
-#   - grafana.pacadev.local             → Grafana monitoring stack
 
 http:
   routers:
@@ -29,13 +28,6 @@ http:
       entryPoints:
         - web
       service: pacadev-dashboard-svc
-
-    # Grafana monitoring.
-    pacadev-grafana:
-      rule: "Host(`grafana.pacadev.local`)"
-      entryPoints:
-        - web
-      service: pacadev-grafana-svc
 
     # Portainer : gestion des conteneurs (M-029).
     enswork-portainer:
@@ -73,11 +65,6 @@ http:
       loadBalancer:
         servers:
           - url: "http://host.docker.internal:8501"
-
-    pacadev-grafana-svc:
-      loadBalancer:
-        servers:
-          - url: "http://host.docker.internal:3005"
 
     enswork-portainer-svc:
       loadBalancer:
