@@ -13,6 +13,7 @@ interface Outil {
   enMarche: boolean
   etat: string
   acces: string
+  portPublie: number
 }
 
 interface EtatOutils {
@@ -27,6 +28,7 @@ export function PilotOutilsModule() {
   const [etat, setEtat] = useState<EtatOutils | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [chargement, setChargement] = useState(true)
+  const [hote, setHote] = useState('')
 
   const lire = useCallback(async () => {
     try {
@@ -51,6 +53,7 @@ export function PilotOutilsModule() {
   }, [])
 
   useEffect(() => {
+    setHote(window.location.hostname)
     lire()
     const t = setInterval(lire, 30000)
     return () => clearInterval(t)
@@ -136,14 +139,24 @@ export function PilotOutilsModule() {
                         <span className="ml-2 text-xs text-muted-foreground">{o.etat}</span>
                       </TableCell>
                       <TableCell>
-                        {o.acces ? (
+                        {o.portPublie > 0 && hote ? (
                           <a
-                            href={o.acces}
+                            href={'http://' + hote + ':' + o.portPublie}
                             target="_blank"
                             rel="noreferrer"
                             className="text-sm text-sky-600 hover:underline dark:text-sky-400"
                           >
-                            ouvrir
+                            ouvrir :{o.portPublie}
+                          </a>
+                        ) : o.acces ? (
+                          <a
+                            href={o.acces}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm text-muted-foreground hover:underline"
+                            title="Adresse interne : ne fonctionne que depuis un poste qui resout pacadev.local"
+                          >
+                            nom interne
                           </a>
                         ) : (
                           <span className="text-xs text-muted-foreground">aucun</span>

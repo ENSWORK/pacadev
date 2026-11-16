@@ -13,6 +13,7 @@ export interface Outil {
   enMarche: boolean
   etat: string
   acces: string
+  portPublie: number
 }
 
 export interface EtatOutils {
@@ -37,7 +38,7 @@ async function sh(cmd: string, args: string[]): Promise<string> {
 }
 
 export async function lireOutils(): Promise<EtatOutils> {
-  const brut = await sh('docker', ['ps', '-a', '--format', '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Status}}'])
+  const brut = await sh('docker', ['ps', '-a', '--format', '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Status}}\t{{.Ports}}'])
 
   const routesBrut = await sh('docker', ['exec', 'pacadev_traefik', 'wget', '-qO-', 'http://localhost:8080/api/http/routers'])
   const routes: { nom: string; adresse: string }[] = []
@@ -57,7 +58,7 @@ export async function lireOutils(): Promise<EtatOutils> {
   const outils: Outil[] = []
   for (const ligne of brut.split('\n')) {
     if (!ligne.trim()) continue
-    const [nom, image, state, status] = ligne.split('\t')
+    const [nom, image, state, status, ports] = ligne.split('\t')
     const base = (nom || '').replace(/^(enswork|pacadev)[-_]/, '').replace(/[-_](odoo|worker|ce)$/, '')
     const route = routes.find((r) => r.nom && base && (r.nom.includes(base) || base.includes(r.nom)))
     outils.push({
@@ -68,6 +69,7 @@ export async function lireOutils(): Promise<EtatOutils> {
       enMarche: state === 'running',
       etat: status || '',
       acces: route ? route.adresse : '',
+      portPublie: Number((/0\.0\.0\.0:(\d+)->/.exec(ports || '') || [])[1] || 0),
     })
   }
 

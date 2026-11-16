@@ -37,6 +37,27 @@ http:
         - web
       service: pacadev-grafana-svc
 
+    # Portainer : gestion des conteneurs (M-029).
+    enswork-portainer:
+      rule: "Host(`portainer.pacadev.local`)"
+      entryPoints:
+        - web
+      service: enswork-portainer-svc
+
+    # Hindsight : memoire des agents (M-029).
+    enswork-hindsight:
+      rule: "Host(`hindsight.pacadev.local`)"
+      entryPoints:
+        - web
+      service: enswork-hindsight-svc
+
+    # Temporal : interface web de l orchestrateur (M-029).
+    enswork-temporal-ui:
+      rule: "Host(`temporal.pacadev.local`)"
+      entryPoints:
+        - web
+      service: enswork-temporal-ui-svc
+
   services:
     pacadev-web-svc:
       loadBalancer:
@@ -57,3 +78,18 @@ http:
       loadBalancer:
         servers:
           - url: "http://host.docker.internal:3005"
+
+    enswork-portainer-svc:
+      loadBalancer:
+        servers:
+          - url: "http://enswork-portainer:9000"
+
+    enswork-hindsight-svc:
+      loadBalancer:
+        servers:
+          - url: "http://enswork-hindsight:9999"
+
+    enswork-temporal-ui-svc:
+      loadBalancer:
+        servers:
+          - url: "http://enswork-temporal-ui:8080"
