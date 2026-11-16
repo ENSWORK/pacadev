@@ -32,7 +32,7 @@ const navItems: { key: AppView; label: string; icon: React.ElementType; groupe: 
   { key: 'missions', label: 'Missions et jalons', icon: Target, groupe: 'ENSWORK-Pilot' },
   { key: 'activite', label: 'Chronologie et dépenses', icon: History, groupe: 'ENSWORK-Pilot' },
   { key: 'outils', label: 'Outils et paramétrage', icon: Settings, groupe: 'Paramétrage' },
-  { key: 'conso', label: 'Consommation IA', icon: Gauge, groupe: 'Paramétrage' },
+  { key: 'conso', label: 'Consommation IA', icon: Gauge, groupe: 'ENSWORK-Pilot' },
   { key: 'backup', label: 'Sauvegardes', icon: Shield, groupe: 'Développement' },
   { key: 'observability', label: 'Surveillance', icon: Activity, groupe: 'Développement' },
   { key: 'audit', label: 'Journal d’audit', icon: ShieldCheck, groupe: 'Développement' },
