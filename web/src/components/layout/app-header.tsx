@@ -43,6 +43,7 @@ const viewLabels: Record<AppView, string> = {
   missions: 'Missions et jalons',
   activite: 'Chronologie et dépenses',
   outils: 'Outils et paramétrage',
+  conso: 'Consommation IA',
 }
 
 const roleItems: { value: UserRole; label: string }[] = [
