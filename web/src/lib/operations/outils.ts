@@ -14,6 +14,8 @@ export interface Outil {
   etat: string
   acces: string
   portPublie: number
+  portLocal: number
+  protocole: string
 }
 
 export interface EtatOutils {
@@ -61,6 +63,17 @@ export async function lireOutils(): Promise<EtatOutils> {
     const [nom, image, state, status, ports] = ligne.split('\t')
     const base = (nom || '').replace(/^(enswork|pacadev)[-_]/, '').replace(/[-_](odoo|worker|ce)$/, '')
     const route = routes.find((r) => r.nom && base && (r.nom.includes(base) || base.includes(r.nom)))
+    let portPublie = 0
+    let portLocal = 0
+    for (const m of (ports || '').matchAll(/(\d+\.\d+\.\d+\.\d+|\[::\]):(\d+)->/g)) {
+      const port = Number(m[2])
+      if (m[1] === '127.0.0.1') {
+        if (!portLocal) portLocal = port
+      } else if (!portPublie) {
+        portPublie = port
+      }
+    }
+
     outils.push({
       nom: nom || '',
       image: (image || '').replace(/^.*\//, ''),
@@ -69,7 +82,9 @@ export async function lireOutils(): Promise<EtatOutils> {
       enMarche: state === 'running',
       etat: status || '',
       acces: route ? route.adresse : '',
-      portPublie: Number((/0\.0\.0\.0:(\d+)->/.exec(ports || '') || [])[1] || 0),
+      portPublie,
+      portLocal,
+      protocole: [443, 8443, 9443].includes(portPublie) ? 'https' : 'http',
     })
   }
 

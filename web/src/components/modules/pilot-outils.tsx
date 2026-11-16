@@ -14,6 +14,8 @@ interface Outil {
   etat: string
   acces: string
   portPublie: number
+  portLocal: number
+  protocole: string
 }
 
 interface EtatOutils {
@@ -141,13 +143,17 @@ export function PilotOutilsModule() {
                       <TableCell>
                         {o.portPublie > 0 && hote ? (
                           <a
-                            href={'http://' + hote + ':' + o.portPublie}
+                            href={o.protocole + '://' + hote + ':' + o.portPublie}
                             target="_blank"
                             rel="noreferrer"
                             className="text-sm text-sky-600 hover:underline dark:text-sky-400"
                           >
                             ouvrir :{o.portPublie}
                           </a>
+                        ) : o.portLocal > 0 ? (
+                          <span className="text-xs text-muted-foreground">
+                            machine seulement :{o.portLocal}
+                          </span>
                         ) : o.acces ? (
                           <a
                             href={o.acces}
