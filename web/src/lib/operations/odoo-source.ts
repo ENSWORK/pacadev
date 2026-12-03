@@ -71,7 +71,10 @@ export function buildOdooConfig(env: NodeJS.ProcessEnv = process.env): OdooSourc
 }
 
 function endpoint(config: OdooSourceConfig, model: string, method: string): string {
-  return `${config.url}/json/2/${config.database}/${model}/${method}`
+  // Route reelle confirmee le 2026-12-03 (mission M-068) : /json/2/<model>/<method>,
+  // sans la base dans le chemin. Odoo 19 selectionne la base via l API key /
+  // la session, pas via l URL. L ancien chemin (avec ${config.database}) renvoyait 404.
+  return `${config.url}/json/2/${model}/${method}`
 }
 
 function headersFor(config: OdooSourceConfig): Record<string, string> {
