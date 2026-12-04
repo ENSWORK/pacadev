@@ -1,6 +1,7 @@
 // Source Odoo JSON-2 - lecture seule, active uniquement si ODOO_TASKS_API_KEY est renseignee
 
 import { normalizeTask, stageKeyFromId } from './normalize'
+import { isoDateIn, OPERATIONS_TIMEZONE } from './time'
 import type { TaskSource } from './projection-source'
 import type { OperationTask, TaskSourceName } from './types'
 
@@ -155,6 +156,24 @@ async function resolveNames(
   return labels
 }
 
+const ODOO_DATETIME_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
+
+// Odoo 19 (JSON-2) serialise meme un champ Date (sans heure) en instant UTC.
+// Exemple constate (mission M-068) : echeance locale 30/04 -> "2026-04-29 23:00:00"
+// (minuit Africa/Casablanca, UTC+1, convertit en UTC la veille au soir). Tronquer
+// la chaine brute donnerait la mauvaise date (29 au lieu de 30) : on reconvertit
+// l instant vers le fuseau du cockpit avant de ne garder que la date.
+function toDeadlineIso(value: unknown): string | false {
+  if (typeof value !== 'string' || value.length === 0) return false
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+  if (ODOO_DATETIME_RE.test(value)) {
+    const parsed = new Date(value.replace(' ', 'T') + 'Z')
+    if (Number.isNaN(parsed.getTime())) return false
+    return isoDateIn(OPERATIONS_TIMEZONE, parsed)
+  }
+  return false
+}
+
 function mapRow(
   row: Record<string, unknown>,
   userLabels: Map<number, string>,
@@ -167,7 +186,7 @@ function mapRow(
     name: row.name,
     stage_id: manyToOneId(row.stage_id),
     stage_key: stageKeyFromId(manyToOneId(row.stage_id) ?? -1),
-    deadline: row.date_deadline,
+    deadline: toDeadlineIso(row.date_deadline),
     priority: row.priority,
     assignees: idList(row.user_ids).map((id) => userLabels.get(id) ?? `#${id}`),
     tags: tagNames,
