@@ -160,9 +160,6 @@ def start(
         _set_issue_in_progress(repo, issue)
         console.print("[green]✅ Issue GitHub → status:in-progress[/green]")
 
-    # Context pre-loading from Mem0 (non-blocking)
-    _preload_memory_context(client, module)
-
     console.print("\n[bold green]✅ Environnement prêt![/bold green]")
     console.print(f"[bold]👉 cd {client_dir}[/bold]")
     console.print("[bold]👉 code .[/bold]  puis Dev Containers: Rebuild Container\n")

@@ -7,9 +7,9 @@
 
 | Document | Rôle |
 |----------|------|
-| [PRINCIPLES.md](PRINCIPLES.md) | Principes non négociables (EEM v1.2) |
+| [PRINCIPLES.md](PRINCIPLES.md) | Principes non négociables (EEM v1.3) |
 | [GLOSSAIRE.md](GLOSSAIRE.md) | Vocabulaire métier commun |
-| `functions/<service>/F<NNN>-<fonction>/` | Dossiers EEM par fonction (6 fichiers numérotés) |
+| `functions/<service>/F<NNN>-<fonction>/` | Dossiers EEM par fonction (7 fichiers numérotés, dont `07_IDEES.md`) |
 | `adr/ADR-NNN-*.md` | Architecture Decision Records transverses |
 
 ## 🏢 Services
@@ -31,5 +31,7 @@
 
 ## 🧭 Références
 
-- **Méthode :** EEM v1.2 — Observer → Décider → Modéliser → Valider → Construire → Capitaliser
+- **Méthode :** EEM v1.3 — 16 principes, statuts de preuve ✅ check / ⚠️ warning / 🧪 test, lot de construction, `07_IDEES.md` — Observer → Décider → Modéliser → Valider → Construire → Capitaliser
+- **Source de référence :** `/mnt/enswork/pilotage/30-PROCEDURES/30-METIER/EEM/EEM/EEM_v1.3.md` (ne pas recopier le contenu source)
+- **Parcours de développement :** [PARCOURS-DEV-A-Z.md](PARCOURS-DEV-A-Z.md) — étapes EEM, commandes `pacadev`, skills
 - **Suivi :** GitHub Project « 🚀 PACADAI Roadmap » (filtre `label:product:pacadai`)
