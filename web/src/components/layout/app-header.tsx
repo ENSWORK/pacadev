@@ -33,12 +33,17 @@ import type { UserRole } from '@/lib/types'
 const viewLabels: Record<AppView, string> = {
   dashboard: 'Tableau de bord',
   clients: 'Clients',
-  workspace: 'Workspace',
-  pipeline: 'Pipeline CI/CD',
-  ai: 'IA & Risque',
-  backup: 'Backup',
-  observability: 'Observabilité',
-  audit: 'Audit',
+  workspace: 'Espace de travail',
+  operations: 'Tâches Odoo',
+  pipeline: 'Chaîne de livraison',
+  ai: 'Centre IA et risque',
+  backup: 'Sauvegardes',
+  observability: 'Surveillance',
+  audit: 'Journal d’audit',
+  missions: 'Missions et jalons',
+  activite: 'Chronologie et dépenses',
+  outils: 'Outils et paramétrage',
+  conso: 'Consommation IA',
 }
 
 const roleItems: { value: UserRole; label: string }[] = [

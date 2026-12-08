@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: false,
   allowedDevOrigins: [
+    "192.168.11.20",
     "pacadev.local",
     "web.pacadev.local",
     "192.168.11.121",
