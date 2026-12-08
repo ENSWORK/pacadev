@@ -18,7 +18,7 @@ Vocabulaire de référence. Toute documentation, issue et ADR utilise ces termes
 
 | Terme | Définition |
 |-------|------------|
-| **EEM** | ENSWORK Engineering Method v1.2 — 6 étapes : Observer, Décider, Modéliser, Valider, Construire, Capitaliser. |
+| **EEM** | ENSWORK Engineering Method v1.3 — 16 principes, 6 étapes (Observer, Décider, Modéliser, Valider, Construire, Capitaliser), statuts de preuve ✅ check / ⚠️ warning / 🧪 test, lot de construction, fichier `07_IDEES.md`. |
 | **Capacité** | Unité fonctionnelle livrée à un service métier, identifiée par `F<NNN>-<nom-fonction>` (ex : `F001-bloquer-vente-non-rentable`). |
 | **Gate de validation** | Conditions à cocher intégralement avant de passer à l'étape EEM suivante. |
 | **Service propriétaire** | Service métier responsable de la capacité (Commercial, Finance, Supply Chain, Prospection, Direction). |
@@ -26,6 +26,8 @@ Vocabulaire de référence. Toute documentation, issue et ADR utilise ces termes
 | **Réalité Odoo** | Vérification obligatoire : modules OCA existants, bonnes pratiques communautaires, limitations techniques d'Odoo. |
 | **REX** | Retour d'expérience documenté en fin de cycle (`06_REX.md`) et capitalisé dans la Base de Connaissances. |
 | **ADR** | Architecture Decision Record — décision d'architecture transverse documentée dans `docs/adr/`. |
+
+> **Source de référence :** `/mnt/enswork/pilotage/30-PROCEDURES/30-METIER/EEM/EEM/EEM_v1.3.md` — ce glossaire en applique le vocabulaire, il ne recopie pas la source.
 
 ## Périmètre & Tests
 

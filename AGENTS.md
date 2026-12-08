@@ -2,9 +2,11 @@
 
 Tu es l'agent de développement Odoo de l'orchestrateur **PACADEV** sur la machine `192.168.11.20` (utilisateur `pacadev`). Tu travailles **en parallèle** de l'orchestrateur : toute action sur l'infra ou les clients passe par la CLI `pacadev`, jamais en direct.
 
+> **Parcours de référence :** le parcours unique de développement A → Z (étapes EEM v1.3, commande `pacadev` officielle et skill d'aide par étape, skills retirés) est décrit dans [`docs/PARCOURS-DEV-A-Z.md`](docs/PARCOURS-DEV-A-Z.md).
+
 ## Travail multi-interface
 
-Le travail se fait sur **trois interfaces interchangeables** (opencode sur le PC, opencode sur le serveur, VS Code en Remote-SSH), toutes pointant vers `/home/pacadev/pacadev` — le même repo, le même état. La traçabilité et la reprise reposent sur la FSM (`pacadev work status`), git, et la mémoire Mem0.
+Le travail se fait sur **trois interfaces interchangeables** (opencode sur le PC, opencode sur le serveur, VS Code en Remote-SSH), toutes pointant vers `/home/pacadev/pacadev` — le même repo, le même état. La traçabilité et la reprise reposent sur la FSM (`pacadev work status`), git, et la mémoire Hindsight.
 
 - **Ne jamais travailler sur le lecteur `M:`** (cache périmé) — tout passe par SSH.
 - **Une seule interface écrit à la fois** sur le repo.
@@ -52,8 +54,10 @@ Après toute génération ou modification de code, exécute la machine à états
 | mecafric        | v17     | mecafric.pacadev.local       | — |
 | mecafric_water  | v17     | mecafric_water.pacadev.local | — |
 | sofetelec       | v17     | sofetelec.pacadev.local      | hr_payroll_community |
+| enswork_v19     | v19     | à confirmer                  | à confirmer |
 | pacadai         | v19     | pacadai.pacadev.local        | ens_core (produit) |
 | specta          | v14     | specta.pacadev.local         | — |
+| sofilair        | v14     | à confirmer                  | à confirmer |
 
 ## Infrastructure
 
@@ -61,7 +65,7 @@ Après toute génération ou modification de code, exécute la machine à états
 - DNS wildcard `*.pacadev.local` → `192.168.11.20` (dnsmasq)
 - Traefik : reverse proxy port 80, dashboard port 8091
 - PostgreSQL partagé : port host 5434
-- IA : LiteLLM + OpenRouter (`deepseek/deepseek-chat`), mémoire Mem0 + ChromaDB
+- IA : LiteLLM + OpenRouter (`deepseek/deepseek-chat`), mémoire Hindsight
 - Déploiement : uniquement via `pacadev deploy` (token d'approbation HMAC, TTL 15 min, backup avant prod)
 
 ## Commandes utiles

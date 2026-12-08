@@ -1,4 +1,7 @@
-# 📜 PRINCIPLES — Principes non négociables (EEM v1.2)
+# 📜 PRINCIPLES — Principes non négociables (EEM v1.3)
+
+> **Méthode :** EEM v1.3 — 16 principes, statuts de preuve ✅ check / ⚠️ warning / 🧪 test, lot de construction, fichier `07_IDEES.md`.
+> **Source de référence :** `/mnt/enswork/pilotage/30-PROCEDURES/30-METIER/EEM/EEM/EEM_v1.3.md` — ce document en applique l'esprit, il ne recopie pas la source.
 
 Ces principes s'appliquent à toute capacité PACADAI, sans exception.
 
