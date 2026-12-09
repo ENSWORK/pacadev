@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="external_layout_receipt_mw">
+        <div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_mw_ops"/>
+            <t t-out="0"/>
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_footer_mw"/>
+        </div>
+    </template>
+
+    <template id="report_receipt_mw_document">
+        <t t-set="o" t-value="o.with_context(lang='fr_FR')"/>
+        <t t-call="custom_reports.mw_styles"/>
+        <div class="page mw-doc">
+            
+            <table class="mw-meta"><tr class="mw-head-line">
+                <td style="width:56%;"><h1><span class="mw-title-word">BON DE RÉCEPTION N° <span class="mw-ref" t-field="o.name"/></span></h1></td>
+                <td class="mw-partner" style="width:44%;"><div class="mw-client-name"><span class="mw-bullet"/><span t-field="o.partner_id.commercial_partner_id.name"/></div></td>
+            </tr><tr>
+                <td style="width:56%;">
+                    <div class="mw-meta-row"><span class="mw-label">N°BC</span> : <span class="mw-value"><span t-out="o.purchase_id.name or o.origin or ''"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">Date de réception</span> : <span class="mw-value"><t t-if="o.date_done"><span t-field="o.date_done" t-options="{'format':'dd/MM/yyyy'}"/></t><t t-else=""><span t-field="o.scheduled_date" t-options="{'format':'dd/MM/yyyy'}"/></t></span></div>
+                </td>
+                <td class="mw-partner" style="width:44%;">
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Code client</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ref"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">ICE</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ice"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-value mw-addr"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Tél.</span> : <span class="mw-value"><span t-out="o.partner_id.phone or o.partner_id.mobile"/></span></div>
+                </td>
+            </tr></table>
+
+            <t t-set="mw_moves" t-value="o.move_ids.filtered(lambda m: m.state != 'cancel')"/>
+            <t t-set="mw_columns" t-value="4 if o.print_with_ref else 3"/>
+            <table class="mw-lines">
+                <colgroup>
+                    <col t-if="o.print_with_ref"/>
+                    <col/>
+                    <col/><col/>
+                </colgroup>
+                <thead><tr><th t-if="o.print_with_ref">Réf.</th><th>Désignation</th><th>Qté commandée</th><th>Qté Reçue</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="mw_moves" t-as="line">
+                        <td t-if="o.print_with_ref" class="mw-code"><span t-out="line.product_id.default_code"/></td>
+                        <td class="mw-description"><span t-out="line.description_picking or line.product_id.display_name"/></td>
+                        <td class="mw-center"><span t-field="line.product_uom_qty" t-options="{'widget':'float','precision':0 if line.product_uom_qty == int(line.product_uom_qty) else 2}"/></td>
+                        <td class="mw-center"><t t-if="line.state == 'done' or line.picked"><span t-field="line.quantity" t-options="{'widget':'float','precision':0 if line.quantity == int(line.quantity) else 2}"/></t><t t-else="">0</t></td>
+                    </tr>
+                    <tr t-foreach="range(max(0, 8 - len(mw_moves)))" t-as="mw_empty"><td t-foreach="range(mw_columns)" t-as="mw_col">&#160;</td></tr>
+                </tbody>
+            </table>
+
+            <t t-if="o.print_with_visa">
+                <table class="mw-signatures"><tr>
+                    <td style="width:45%;"><div class="mw-sign-box">Cachet et signature SERVICE RÉCEPTION<img t-if="o.env.user.signature_image" t-att-src="image_data_uri(o.env.user.signature_image)" alt="Signature"/></div></td>
+                    <td style="width:10%;"/>
+                    <td style="width:45%;"><div class="mw-sign-box">Cachet et signature Fournisseur</div></td>
+                </tr></table>
+            </t>
+
+            <div t-if="o.note" style="margin-top:4mm;"><span t-field="o.note"/></div>
+        </div>
+    </template>
+
+    <template id="report_receipt_mw">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="custom_reports.external_layout_receipt_mw"><t t-call="custom_reports.report_receipt_mw_document"/></t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_receipt_mw" model="ir.actions.report">
+        <field name="name">Bon de Réception MW</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_receipt_mw</field>
+        <field name="report_file">custom_reports.report_receipt_mw</field>
+        <field name="print_report_name">'BR - %s' % (object.name)</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_reports.paperformat_mw"/>
+    </record>
+
+</odoo>

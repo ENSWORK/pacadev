@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template
+        id="external_layout_header_delivery_dm_company_image"
+        inherit_id="custom_reports.external_layout_header_delivery_dm"
+    >
+        <xpath expr="//t[@t-if=&quot;o.company_id.mec_header_type == 'image' and o.company_id.header_image_mec&quot;]" position="before">
+            <t t-if="o.company_id.header_image_delivery_mec">
+                <img
+                    t-att-src="image_data_uri(o.company_id.header_image_delivery_mec)"
+                    alt="Mecafric — En-tête Bon de livraison"
+                    style="width:100%;max-width:100%;max-height:33mm;display:block;object-fit:contain;"
+                />
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if=&quot;o.company_id.mec_header_type == 'image' and o.company_id.header_image_mec&quot;]" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">o.company_id.mec_header_type == 'image' and o.company_id.header_image_mec</attribute>
+        </xpath>
+    </template>
+</odoo>

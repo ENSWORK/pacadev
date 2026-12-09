@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bon de commande en ANGLAIS : une seule entree dans le menu Imprimer, comme les autres documents
+         (Print Devis, Print Facture, Print Bon de Commande...). Le modele suit la societe (print_template),
+         comme report_purchase_dynamic. Le format papier est celui du rapport anglais de la marque
+         (voir models/ir_actions_report.py, get_paperformat). M-071, 2026-12-09. -->
+    <template id="report_purchase_en_dynamic">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-if="o.company_id.print_template == 'mw'">
+                    <t t-call="custom_reports.external_layout_purchase_mw" t-lang="'en_US'"><t t-call="custom_reports.report_purchase_mw_en_document"/></t>
+                </t>
+                <t t-elif="o.company_id.print_template == 'dm'">
+                    <t t-call="custom_reports.external_layout_purchase_order_dm" t-lang="'en_US'"><t t-call="custom_reports.report_purchase_order_dm_en_document"/></t>
+                </t>
+                <t t-elif="o.company_id.print_template in ('mec', 'water')">
+                    <t t-call="custom_reports.external_layout_purchase_order_mec"><t t-call="custom_reports.report_purchase_order_mec_en_document"/></t>
+                </t>
+                <t t-else="">
+                    <!-- Pas de modele anglais propre a la societe : bon de commande Odoo standard, en anglais -->
+                    <t t-call="purchase.report_purchaseorder_document" t-lang="'en_US'"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_purchase_en_dynamic" model="ir.actions.report">
+        <field name="name">Print Purchase Order (EN)</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_purchase_en_dynamic</field>
+        <field name="report_file">custom_reports.report_purchase_en_dynamic</field>
+        <field name="print_report_name">'PO - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_reports.paperformat_custom_reports_standard"/>
+    </record>
+
+    <!-- Retirer du menu Imprimer les rapports anglais par marque : ils sont appeles par le rapport ci-dessus
+         (rapports conserves, seulement plus proposes directement) -->
+    <record id="action_report_purchase_mw_en" model="ir.actions.report">
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    <record id="action_report_purchase_order_mec_en" model="ir.actions.report">
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    <record id="action_report_purchase_order_dm_en" model="ir.actions.report">
+        <field name="binding_model_id" eval="False"/>
+    </record>
+</odoo>

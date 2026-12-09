@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="external_layout_receipt_dm">
+        <div
+            class="article o_report_layout_standard"
+            t-att-data-oe-model="o._name"
+            t-att-data-oe-id="o.id"
+        >
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_delivery_dm"/>
+            <t t-out="0"/>
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_footer_delivery_dm"/>
+        </div>
+    </template>
+
+    <template id="report_receipt_dm_document">
+        <t t-set="o" t-value="o.with_context(lang='fr_FR')"/>
+        <t t-call="custom_reports.dm_operations_styles"/>
+        <div class="page dm-ops">
+            <h1><span class="dm-title">BON DE RÉCEPTION</span> N° <span t-field="o.name"/></h1>
+
+            <table class="dm-meta">
+                <tr>
+                    <td style="width:43%;">
+                        <div class="dm-row">
+                            <span class="dm-label">Date :</span>
+                            <span class="dm-value">
+                                <t t-if="o.date_done">
+                                    <span t-field="o.date_done" t-options="{'format':'dd/MM/yyyy'}"/>
+                                </t>
+                                <t t-else="">
+                                    <span t-field="o.scheduled_date" t-options="{'format':'dd/MM/yyyy'}"/>
+                                </t>
+                            </span>
+                        </div>
+                        <div class="dm-row">
+                            <span class="dm-label">Votre commande :</span>
+                            <span class="dm-value"><span t-field="o.origin"/></span>
+                        </div>
+                        <div class="dm-row">
+                            <span class="dm-label">Notre référence :</span>
+                            <span class="dm-value"><span t-field="o.purchase_id.name"/></span>
+                        </div>
+                    </td>
+                    <td style="width:14%;"/>
+                    <td class="dm-partner" style="width:43%;">
+                        <div class="dm-row">
+                            <span class="dm-label">Raison sociale :</span>
+                            <span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.name"/></span>
+                        </div>
+                        <div class="dm-row">
+                            <span class="dm-label">Code fournisseur :</span>
+                            <span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.ref"/></span>
+                        </div>
+                        <div class="dm-row">
+                            <span class="dm-label">Adresse :</span>
+                            <span class="dm-value">
+                                <span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))"/>
+                            </span>
+                        </div>
+                        <div class="dm-row">
+                            <span class="dm-label">ICE :</span>
+                            <span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.ice"/></span>
+                        </div>
+                        <div class="dm-row">
+                            <span class="dm-label">Contact / Tél :</span>
+                            <span class="dm-value">
+                                <span t-out="' / '.join(filter(None, [o.partner_id.name if o.partner_id.parent_id else '', o.partner_id.phone or o.partner_id.mobile]))"/>
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="dm-rule">
+                <span style="background:#073375;">&#160;</span>
+                <span style="background:#00aeef;">&#160;</span>
+                <span style="background:#ccc;">&#160;</span>
+            </div>
+
+            <t t-set="dm_moves" t-value="o.move_ids_without_package.filtered(lambda m: m.state != 'cancel')"/>
+            <t t-set="has_lots" t-value="any(move.move_line_ids.filtered(lambda l: l.lot_id) for move in dm_moves)"/>
+            <t t-set="dm_columns" t-value="3 + (1 if o.print_with_line_number else 0) + (1 if has_lots else 0) + (1 if o.print_with_price else 0)"/>
+
+            <table class="dm-lines">
+                <thead>
+                    <tr>
+                        <th t-if="o.print_with_line_number" style="width:6%;">N°</th>
+                        <th>Référence / Désignation</th>
+                        <th t-if="has_lots" style="width:12%;">Lot/Série</th>
+                        <th style="width:14%;">Qté commandée</th>
+                        <th style="width:14%;">Qté reçue</th>
+                        <th t-if="o.print_with_price" style="width:13%;">P.U. HT (DH)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="dm_moves" t-as="move">
+                        <td t-if="o.print_with_line_number" class="dm-center">
+                            <span t-out="move_index + 1"/>
+                        </td>
+                        <td class="dm-description">
+                            <t t-if="move.product_id.default_code">
+                                <span t-field="move.product_id.default_code"/> -
+                            </t>
+                            <span t-out="move.description_picking or move.product_id.name"/>
+                        </td>
+                        <td t-if="has_lots" class="dm-center">
+                            <span t-out="', '.join(move.move_line_ids.filtered(lambda l: l.lot_id).mapped('lot_id.name'))"/>
+                        </td>
+                        <td class="dm-center">
+                            <span t-field="move.product_uom_qty" t-options="{'widget':'float','precision':0 if move.product_uom_qty == int(move.product_uom_qty) else 2}"/>
+                            <br/><span t-field="move.product_uom.name"/>
+                        </td>
+                        <td class="dm-center">
+                            <span t-field="move.quantity" t-options="{'widget':'float','precision':0 if move.quantity == int(move.quantity) else 2}"/>
+                            <br/><span t-field="move.product_uom.name"/>
+                        </td>
+                        <td t-if="o.print_with_price" class="dm-money">
+                            <t t-set="purchase_line" t-value="o.purchase_id.order_line.filtered(lambda l: l.product_id == move.product_id)[:1]"/>
+                            <span t-if="purchase_line" t-field="purchase_line.price_unit" t-options="{'widget':'float','precision':2}"/>
+                        </td>
+                    </tr>
+                    <tr t-foreach="range(max(0, 6 - len(dm_moves)))" t-as="empty">
+                        <td t-foreach="range(dm_columns)" t-as="column">&#160;</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <t t-if="o.print_with_visa">
+                <table class="dm-signatures dm-delivery-sign">
+                    <tr>
+                        <td><div class="dm-sign-box">Service Réception</div></td>
+                        <td style="width:8%;"/>
+                        <td><div class="dm-sign-box">Fournisseur</div></td>
+                    </tr>
+                </table>
+            </t>
+
+            <div t-if="o.note" class="dm-notes"><span t-field="o.note"/></div>
+        </div>
+    </template>
+
+    <template id="report_receipt_dm">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="custom_reports.external_layout_receipt_dm">
+                    <t t-call="custom_reports.report_receipt_dm_document"/>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

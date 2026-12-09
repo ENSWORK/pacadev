@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    
+    <record id="action_report_rfq_dm" model="ir.actions.report">
+        <field name="name">RFQ DM</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_rfq_dm</field>
+        <field name="report_file">custom_reports.report_rfq_dm</field>
+        <field name="print_report_name">'Demande de prix - %s' % (object.name)</field>
+        <field name="binding_model_id" eval="False" />
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_reports.paperformat_dm_operations" />
+    </record>
+
+<template id="external_layout_header_rfq_dm"><div class="header" style="height:33mm;margin:0;padding:0;background:#fff;"><t t-if="o.company_id.mec_header_type == 'image' and o.company_id.header_image_mec"><img alt="Mecafric — Industrial Fluid Systems" style="width:100%;max-width:100%;max-height:33mm;display:block;object-fit:contain;"  t-att-src="image_data_uri(o.company_id.header_image_mec)"/></t></div></template>
+    <template id="external_layout_footer_rfq_dm"><div class="footer" style="height:24mm;margin:0;padding:0;"><t t-if="o.company_id.footer_image_mec"><img alt="Pied de page Mecafric" style="width:100%;max-width:100%;max-height:24mm;display:block;object-fit:contain;"  t-att-src="image_data_uri(o.company_id.footer_image_mec)"/></t></div></template>
+    <template id="external_layout_rfq_dm"><div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id"><t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_rfq_dm" /><t t-out="0" /><t t-if="o.print_with_header" t-call="custom_reports.external_layout_footer_rfq_dm" /></div></template>
+<template id="report_rfq_dm_document"><t t-set="o" t-value="o.with_context(lang='fr_FR')" /><t t-call="custom_reports.dm_operations_styles" />
+<style>
+.dm-rfq h1 {margin-left:0;margin-right:0;}
+.dm-rfq .dm-meta {margin-left:0;margin-right:0;margin-bottom:4.5mm;width:100%;}
+.dm-rfq .dm-row {height:6.5mm;min-height:6.5mm;padding:.5mm 0;}
+.dm-rfq .dm-label {width:44%;}
+.dm-rfq .dm-value {width:56%;}
+.dm-rfq .dm-partner .dm-label {width:34%;}
+.dm-rfq .dm-partner .dm-value {width:66%;}
+.dm-rfq .dm-rule {width:calc(100% + 3mm);margin-left:-3mm;}
+.dm-rfq .dm-message {width:calc(100% + 3mm);margin-left:-3mm;}
+</style><div class="page dm-ops dm-rfq"><h1><span class="dm-title">DEMANDE DE PRIX</span> N° <span t-field="o.name" /></h1><table class="dm-meta"><tr><td style="width:43%;"><div class="dm-row"><span class="dm-label">Date :</span><span class="dm-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}" /></span></div><div class="dm-row"><span class="dm-label">N° DA Client :</span><span class="dm-value"><span t-field="o.origin" /></span></div></td><td style="width:14%;" /><td class="dm-partner" style="width:43%;"><div class="dm-row"><span class="dm-label">Raison sociale :</span><span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.name" /></span></div><div class="dm-row"><span class="dm-label">Code FR :</span><span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.ref" /></span></div><div class="dm-row"><span class="dm-label">Adresse :</span><span class="dm-value"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))" /></span></div><div class="dm-row"><span class="dm-label">ICE :</span><span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.ice" /></span></div><div class="dm-row"><span class="dm-label">Contact / Tél :</span><span class="dm-value"><span t-out="' / '.join(filter(None, [o.partner_id.name if o.partner_id.parent_id else '', o.partner_id.phone or o.partner_id.mobile]))" /></span></div></td></tr></table><div class="dm-rule"><span style="background:#073375;"> </span><span style="background:#00aeef;"> </span><span style="background:#ccc;"> </span></div><img t-if="o.company_id.intro_image_rfq" class="dm-message" t-att-src="image_data_uri(o.company_id.intro_image_rfq)" alt="Dans le cadre de nos besoins d’approvisionnement, nous vous prions de bien vouloir nous communiquer votre meilleure offre de prix pour les articles/prestations décrits ci-dessous." />
+<table class="dm-lines"><colgroup><col style="width:70%;" /><col style="width:13%;" /><col style="width:17%;" /></colgroup><thead><tr><th>Désignation</th><th>Unité</th><th>Qté</th></tr></thead><tbody>
+<t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence,l.id))" t-as="line"><tr t-if="line.display_type" t-att-class="'dm-section' if line.display_type == 'line_section' else 'dm-note'"><td colspan="3"><span t-field="line.name" /></td></tr><tr t-else=""><td class="dm-description"><span t-field="line.name" /></td><td class="dm-center"><span t-field="line.product_uom.name" /></td><td class="dm-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}" /></td></tr></t>
+<tr t-foreach="range(max(0,6-len(o.order_line)))" t-as="empty"><td t-foreach="range(3)" t-as="column"> </td></tr></tbody></table><table class="dm-signatures dm-rfq-sign"><tr><td><div class="dm-sign-box">Cachet et signature MECAFRIC<img t-if="o.user_id.signature_image" t-att-src="image_data_uri(o.user_id.signature_image)" alt="Signature utilisateur" /><img t-elif="o.company_id.stamp_image" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet Mecafric" /></div></td></tr></table><div t-if="o.notes" class="dm-notes"><span t-field="o.notes" /></div></div></template><template id="report_rfq_dm"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="custom_reports.external_layout_rfq_dm"><t t-call="custom_reports.report_rfq_dm_document" /></t></t></t></template></odoo>

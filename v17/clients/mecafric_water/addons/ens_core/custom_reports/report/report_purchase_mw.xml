@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="external_layout_purchase_mw">
+        <div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_mw"/>
+            <t t-out="0"/>
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_footer_mw"/>
+        </div>
+    </template>
+
+    <!-- ============== Page 1 : lignes de commande (FR) ============== -->
+    <template id="report_purchase_mw_document">
+        <t t-set="o" t-value="o.with_context(lang='fr_FR')"/>
+        <t t-call="custom_reports.mw_styles"/>
+        <div class="page mw-doc">
+            
+            <table class="mw-meta"><tr class="mw-head-line">
+                <td style="width:56%;"><h1><span class="mw-title-word">BON DE COMMANDE</span> - N° <span class="mw-ref" t-field="o.name"/></h1></td>
+                <td class="mw-partner" style="width:44%;"><div class="mw-client-name"><span class="mw-bullet"/><span t-field="o.partner_id.commercial_partner_id.name"/></div></td>
+            </tr><tr>
+                <td style="width:56%;">
+                    <div class="mw-meta-row"><span class="mw-label">Date</span> : <span class="mw-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">Réf. fournisseur</span> : <span class="mw-value"><span t-field="o.partner_ref"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">Mode de paiement</span> : <span class="mw-value"><span t-field="o.payment_term_id.name"/></span></div>
+                </td>
+                <td class="mw-partner" style="width:44%;">
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Code FR</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ref"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">ICE</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ice"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-value mw-addr"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Tél.</span> : <span class="mw-value"><span t-out="o.partner_id.phone or o.partner_id.mobile"/></span></div>
+                </td>
+            </tr></table>
+
+            <t t-set="mw_columns" t-value="5 if o.print_with_ref else 4"/>
+            <table class="mw-lines">
+                <colgroup>
+                    <col t-if="o.print_with_ref"/>
+                    <col/>
+                    <col/><col/><col/>
+                </colgroup>
+                <thead><tr><th t-if="o.print_with_ref">Réf.</th><th>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <tbody>
+                    <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
+                        <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
+                        <tr t-else="">
+                            <td t-if="o.print_with_ref" class="mw-code"><span t-out="line.product_id.default_code"/></td>
+                            <td class="mw-description"><span t-field="line.name"/></td>
+                            <td class="mw-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}"/></td>
+                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="'discount' in line._fields and line.discount" class="mw-discount">Remise <span t-field="line.discount"/> %</span></td>
+                            <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
+                        </tr>
+                    </t>
+                    <tr t-foreach="range(max(0, 6 - len(o.order_line)))" t-as="mw_empty"><td t-foreach="range(mw_columns)" t-as="mw_col">&#160;</td></tr>
+                </tbody>
+            </table>
+
+            <table class="mw-bottom-row"><tr><td class="mw-sign-col"/><td class="mw-totals-col">
+                <t t-set="mw_tax_totals" t-value="o.tax_totals or {}"/>
+                <table class="mw-totals3 no-border-table" style="width:100%;">
+                    <tr>
+                        <th>Total HT</th>
+                        <th>TVA<t t-if="mw_tax_totals.get('groups_by_subtotal')"> (<t t-foreach="mw_tax_totals.get('groups_by_subtotal', {}).values()" t-as="mw_grp"><t t-foreach="mw_grp" t-as="mw_tax"><t t-out="mw_tax.get('tax_group_name')"/></t></t>)</t></th>
+                        <th class="mw-ttc-head">TOTAL TTC</th>
+                    </tr>
+                    <tr>
+                        <td><span t-field="o.amount_untaxed" t-options="{'widget':'float','precision':2}"/></td>
+                        <td><span t-field="o.amount_tax" t-options="{'widget':'float','precision':2}"/></td>
+                        <td><span t-field="o.amount_total" t-options="{'widget':'float','precision':2}"/> <span t-field="o.currency_id.symbol"/></td>
+                    </tr>
+                </table>
+            </td></tr></table>
+
+            <table class="mw-signatures"><tr>
+                <td style="width:30%;"><div class="mw-sign-box">DEMANDEUR</div></td>
+                <td style="width:5%;"/>
+                <td style="width:30%;"><div class="mw-sign-box">MAGASIN</div></td>
+                <td style="width:5%;"/>
+                <td style="width:30%;"><div class="mw-sign-box">DIRECTION</div></td>
+            </tr></table>
+
+            <div t-if="o.notes" style="margin-top:4mm;"><span t-field="o.notes"/></div>
+        </div>
+        <t t-if="o.print_with_terms and o.company_id.cg_image_purchase" t-call="custom_reports.mw_purchase_terms_fr"/>
+    </template>
+
+    <!-- ============== Page 2 : conditions générales d'achat (FR) ============== -->
+    <template id="mw_purchase_terms_fr">
+        <div class="page mw-doc mw-cgv" style="page-break-before:always;">
+            <img class="mw-cgv-img" style="width:100%;" t-att-src="image_data_uri(o.company_id.cg_image_purchase)" alt="Conditions g&#233;n&#233;rales"/>
+        </div>
+    </template>
+
+    <template id="report_purchase_mw">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="custom_reports.external_layout_purchase_mw"><t t-call="custom_reports.report_purchase_mw_document"/></t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_purchase_mw" model="ir.actions.report">
+        <field name="name">Bon de commande MW (FR)</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_purchase_mw</field>
+        <field name="report_file">custom_reports.report_purchase_mw</field>
+        <field name="print_report_name">'BC - %s' % (object.name)</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_reports.paperformat_mw"/>
+    </record>
+
+    <!-- ============== Variante anglaise ============== -->
+    <template id="report_purchase_mw_en_document">
+        <t t-set="o" t-value="o.with_context(lang='en_US')"/>
+        <t t-call="custom_reports.mw_styles"/>
+        <div class="page mw-doc">
+            
+            <table class="mw-meta"><tr class="mw-head-line">
+                <td style="width:56%;"><h1><span class="mw-title-word">PURCHASE ORDER</span> - N° <span class="mw-ref" t-field="o.name"/></h1></td>
+                <td class="mw-partner" style="width:44%;"><div class="mw-client-name"><span class="mw-bullet"/><span t-field="o.partner_id.commercial_partner_id.name"/></div></td>
+            </tr><tr>
+                <td style="width:56%;">
+                    <div class="mw-meta-row"><span class="mw-label">Date</span> : <span class="mw-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">Supplier ref.</span> : <span class="mw-value"><span t-field="o.partner_ref"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">Payment terms</span> : <span class="mw-value"><span t-field="o.payment_term_id.name"/></span></div>
+                </td>
+                <td class="mw-partner" style="width:44%;">
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label" style="width:24mm;">Supplier code</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ref"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">ICE</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ice"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-value mw-addr"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Phone</span> : <span class="mw-value"><span t-out="o.partner_id.phone or o.partner_id.mobile"/></span></div>
+                </td>
+            </tr></table>
+
+            <t t-set="mw_columns" t-value="5 if o.print_with_ref else 4"/>
+            <table class="mw-lines">
+                <colgroup>
+                    <col t-if="o.print_with_ref"/>
+                    <col/>
+                    <col/><col/><col/>
+                </colgroup>
+                <thead><tr><th t-if="o.print_with_ref">Ref.</th><th>Description</th><th>Qty</th><th>Unit price excl.</th><th>Total excl.</th></tr></thead>
+                <tbody>
+                    <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
+                        <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
+                        <tr t-else="">
+                            <td t-if="o.print_with_ref" class="mw-code"><span t-out="line.product_id.default_code"/></td>
+                            <td class="mw-description"><span t-field="line.name"/></td>
+                            <td class="mw-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}"/></td>
+                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="'discount' in line._fields and line.discount" class="mw-discount">Discount <span t-field="line.discount"/> %</span></td>
+                            <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
+                        </tr>
+                    </t>
+                    <tr t-foreach="range(max(0, 6 - len(o.order_line)))" t-as="mw_empty"><td t-foreach="range(mw_columns)" t-as="mw_col">&#160;</td></tr>
+                </tbody>
+            </table>
+
+            <table class="mw-bottom-row"><tr><td class="mw-sign-col"/><td class="mw-totals-col">
+                <t t-set="mw_tax_totals" t-value="o.tax_totals or {}"/>
+                <table class="mw-totals3 no-border-table" style="width:100%;">
+                    <tr>
+                        <th>Subtotal</th>
+                        <th>VAT<t t-if="mw_tax_totals.get('groups_by_subtotal')"> (<t t-foreach="mw_tax_totals.get('groups_by_subtotal', {}).values()" t-as="mw_grp"><t t-foreach="mw_grp" t-as="mw_tax"><t t-out="mw_tax.get('tax_group_name')"/></t></t>)</t></th>
+                        <th class="mw-ttc-head">TOTAL INCL. VAT</th>
+                    </tr>
+                    <tr>
+                        <td><span t-field="o.amount_untaxed" t-options="{'widget':'float','precision':2}"/></td>
+                        <td><span t-field="o.amount_tax" t-options="{'widget':'float','precision':2}"/></td>
+                        <td><span t-field="o.amount_total" t-options="{'widget':'float','precision':2}"/> <span t-field="o.currency_id.symbol"/></td>
+                    </tr>
+                </table>
+            </td></tr></table>
+
+            <table class="mw-signatures"><tr>
+                <td style="width:30%;"><div class="mw-sign-box">REQUESTER</div></td>
+                <td style="width:5%;"/>
+                <td style="width:30%;"><div class="mw-sign-box">WAREHOUSE</div></td>
+                <td style="width:5%;"/>
+                <td style="width:30%;"><div class="mw-sign-box">MANAGEMENT</div></td>
+            </tr></table>
+
+            <div t-if="o.notes" style="margin-top:4mm;"><span t-field="o.notes"/></div>
+        </div>
+        <t t-if="o.print_with_terms" t-call="custom_reports.mw_purchase_terms_en"/>
+    </template>
+
+    <template id="mw_purchase_terms_en">
+        <div class="page mw-doc mw-cgv" style="page-break-before:always;">
+            <h2>GENERAL TERMS AND CONDITIONS</h2>
+            <div class="mw-cgv-columns">
+                <div class="mw-cgv-column">
+                    <h3>Article 1 — Delivery time and place</h3>
+                    <p>The supplier undertakes to ship the products covered by this purchase order within the time agreed and stated on the order.</p>
+                    <p>Delivery shall be made according to the Incoterm® 2020 stated on this purchase order, to the address or place agreed between the parties.</p>
+                    <p>Any foreseeable delay must be reported to MECAFRIC in writing as soon as possible, stating the reasons for the delay and the new expected shipping or delivery date.</p>
+                    <h3>Article 2 — Transport conditions and Incoterm</h3>
+                    <p>Transport conditions, transfer of risk, and allocation of costs and responsibilities shall be defined in accordance with the Incoterm® 2020 stated on the purchase order.</p>
+                    <p>Unless otherwise agreed, the supplier is responsible for packaging the goods appropriately to ensure their protection during transport and their arrival in good condition.</p>
+                    <p>Every shipment must be accompanied by the documents required for import and customs clearance in Morocco.</p>
+                    <h3>Article 3 — Late penalties</h3>
+                    <p>In case of a delay attributable to the supplier, except in case of force majeure, MECAFRIC may apply a penalty of 1% of the order's total amount excl. VAT per week of delay, capped at 10% of the order's total amount excl. VAT.</p>
+                    <p>In case of a significant delay jeopardizing MECAFRIC's needs, MECAFRIC may, after notifying the supplier, request the cancellation of all or part of the order and/or procure from a third party, subject to applicable contractual provisions.</p>
+                    <h3>Article 4 — Payment terms</h3>
+                    <p>Payment shall be made according to the terms agreed and stated on this purchase order.</p>
+                    <p>Unless otherwise agreed, payment shall be made by international bank transfer in the agreed currency, subject to receipt of a compliant commercial invoice and all required documents.</p>
+                    <p>Any bank charges shall be allocated in accordance with the terms agreed between the parties.</p>
+                    <h3>Article 5 — Product compliance</h3>
+                    <p>The products supplied must strictly comply with the references, quantities, technical specifications, standards, drawings, data sheets and documents stated in this purchase order.</p>
+                    <p>MECAFRIC reserves the right to refuse any non-compliant goods and to require, as applicable, their replacement, correction or refund, at the supplier's expense where the non-compliance is attributable to the supplier.</p>
+                    <h3>Article 6 — Shipping and quality documents</h3>
+                    <p>Depending on the nature of the order, the supplier must provide the documents required for shipping, import and inspection of the goods, including: commercial invoice; packing list; certificate of origin; transport document (B/L, AWB, CMR or equivalent); certificate of conformity; material certificate EN 10204 3.1 where required; test reports and certificates; data sheets; applicable regulatory certificates.</p>
+                    <p>Any other document specified in the purchase order or requested before shipment. Documents must be sent to MECAFRIC within the time needed to prepare customs clearance.</p>
+                </div>
+                <div class="mw-cgv-column">
+                    <h3>Article 7 — Packaging and identification</h3>
+                    <p>Goods must be packaged appropriately for international transport, taking into account their nature, weight and handling conditions.</p>
+                    <p>Each package must be clearly identified with, at minimum, the purchase order number, the product reference, the quantity and, where necessary, the weight and handling instructions.</p>
+                    <h3>Article 8 — Inspection and control</h3>
+                    <p>MECAFRIC reserves the right to request, prior to shipment, any document, control or inspection necessary to verify the products' compliance with the order.</p>
+                    <p>Control or acceptance prior to shipment does not relieve the supplier of its responsibility for defects or non-conformities found after receipt.</p>
+                    <h3>Article 9 — Force majeure</h3>
+                    <p>Neither party shall be held liable for a failure to perform its obligations where that failure results from an event of force majeure, as defined under applicable law, beyond its reasonable control.</p>
+                    <p>The affected party must inform the other party in writing as soon as possible and provide, as far as possible, supporting evidence relating to the event.</p>
+                    <h3>Article 10 — Cancellation / Modification of the order</h3>
+                    <p>Any modification or cancellation of the order must be the subject of a prior written agreement between MECAFRIC and the supplier.</p>
+                    <p>Any costs incurred by the supplier prior to the modification or cancellation must be duly justified and approved in writing by MECAFRIC beforehand.</p>
+                    <h3>Article 11 — Warranty</h3>
+                    <p>The supplier warrants that the products delivered are new, compliant with the agreed specifications and free of manufacturing or material defects.</p>
+                    <p>Unless specific conditions are stated on the purchase order, the warranty period shall be that provided for in the supplier's commercial offer or in the contract entered into between the parties.</p>
+                    <h3>Article 12 — Governing law and dispute resolution</h3>
+                    <p>The parties shall endeavor to settle amicably any dispute relating to the interpretation or performance of this purchase order.</p>
+                    <p>Failing an amicable agreement, the dispute shall be submitted to the applicable law and to the competent jurisdiction agreed between the parties under the order or the commercial contract.</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_purchase_mw_en">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="custom_reports.external_layout_purchase_mw" t-lang="'en_US'"><t t-call="custom_reports.report_purchase_mw_en_document"/></t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_purchase_mw_en" model="ir.actions.report">
+        <field name="name">Purchase Order MW (EN)</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_purchase_mw_en</field>
+        <field name="report_file">custom_reports.report_purchase_mw_en</field>
+        <field name="print_report_name">'PO - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_reports.paperformat_mw"/>
+    </record>
+
+</odoo>
