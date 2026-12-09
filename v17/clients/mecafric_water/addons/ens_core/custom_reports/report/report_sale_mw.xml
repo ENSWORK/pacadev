@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="external_layout_sale_mw">
+        <div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_mw"/>
+            <t t-out="0"/>
+            <t t-call="custom_reports.external_layout_footer_mw_cg">
+                <img t-if="o.company_id.cg_image_sale" alt="Conditions g&#233;n&#233;rales" style="display:block;width:100%;height:auto;" t-att-src="image_data_uri(o.company_id.cg_image_sale)"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="report_sale_mw_document">
+        <t t-set="o" t-value="o.with_context(lang='fr_FR')"/>
+        <t t-call="custom_reports.mw_styles"/>
+        <div class="page mw-doc">
+
+            <!-- Ligne titre (gauche) + nom client (droite) alignes, puis infos document / client, comme la maquette -->
+            <table class="mw-meta"><tr class="mw-head-line">
+                <td style="width:56%;"><h1><span class="mw-title-word">DEVIS</span> - N&#176; <span class="mw-ref" t-field="o.name"/></h1></td>
+                <td class="mw-partner" style="width:44%;"><div class="mw-client-name"><span class="mw-bullet"/><span t-field="o.partner_id.commercial_partner_id.name"/></div></td>
+            </tr><tr>
+                <td style="width:56%;">
+                    <div class="mw-meta-row"><span class="mw-label">Date de l'offre</span> : <span class="mw-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">Validit&#233; de l'offre</span> : <span class="mw-value"><span t-if="o.validity_date" t-field="o.validity_date" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">D&#233;lai de livraison</span> : <span class="mw-value"><span t-if="o.commitment_date" t-field="o.commitment_date" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">Mode de paiement</span> : <span class="mw-value"><span t-field="o.payment_term_id.name"/></span></div>
+                </td>
+                <td class="mw-partner" style="width:44%;">
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Code client</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ref"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">ICE</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ice"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-value mw-addr"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">T&#233;l.</span> : <span class="mw-value"><span t-out="o.partner_id.phone or o.partner_id.mobile"/></span></div>
+                </td>
+            </tr></table>
+
+            <!-- Bandeau message (image fournie : poignee de main + texte) -->
+            <img t-if="o.company_id.intro_image_sale" class="mw-intro" t-att-src="image_data_uri(o.company_id.intro_image_sale)" alt=""/>
+
+            <!-- Tableau des lignes : Ref / Designation / Qte / P.U. HT / Total HT (pas de colonne Unite) -->
+            <t t-set="mw_lines" t-value="o.order_line.filtered(lambda l: not l.display_type)"/>
+            <t t-set="mw_columns" t-value="5 if o.print_with_ref else 4"/>
+            <table class="mw-lines no-border-table">
+                <colgroup>
+                    <col t-if="o.print_with_ref"/>
+                    <col/>
+                    <col/><col/><col/>
+                </colgroup>
+                <thead><tr><th t-if="o.print_with_ref">R&#233;f.</th><th>D&#233;signation</th><th>Qt&#233;</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <tbody>
+                    <t t-foreach="o.order_line" t-as="line">
+                        <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
+                        <tr t-else="">
+                            <t t-set="mw_code" t-value="line.product_id.default_code or ''"/>
+                            <td t-if="o.print_with_ref" class="mw-code"><span t-out="mw_code"/></td>
+                            <td class="mw-description"><span t-out="line.name"/></td>
+                            <td class="mw-center"><span t-field="line.product_uom_qty" t-options="{'widget':'float','precision':0 if line.product_uom_qty == int(line.product_uom_qty) else 2}"/></td>
+                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="line.discount" class="mw-discount">Remise <span t-field="line.discount" t-options="{'widget':'float','precision':2}"/> %</span></td>
+                            <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
+                        </tr>
+                    </t>
+                    <tr t-foreach="range(max(0, 6 - len(mw_lines)))" t-as="mw_empty"><td t-foreach="range(mw_columns)" t-as="mw_col">&#160;</td></tr>
+                </tbody>
+            </table>
+
+            <!-- Cachet (gauche) + 3 cases de totaux (droite), comme la maquette -->
+            <table class="mw-bottom-row"><tr>
+                <td class="mw-sign-col">
+                    <div class="mw-sign-box">
+                        <t t-if="o.print_with_signature">
+                            <img t-if="o.user_id.signature_image" t-att-src="image_data_uri(o.user_id.signature_image)" alt="Signature"/>
+                            <img t-elif="o.company_id.stamp_image" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet"/>
+                        </t>
+                    </div>
+                </td>
+                <td class="mw-totals-col">
+                    <t t-set="mw_tax_totals" t-value="o.tax_totals or {}"/>
+                    <table class="mw-totals3 no-border-table">
+                        <tr>
+                            <th>Total HT</th>
+                            <th>TVA<t t-if="mw_tax_totals.get('groups_by_subtotal')"> (<t t-foreach="mw_tax_totals.get('groups_by_subtotal', {}).values()" t-as="mw_grp"><t t-foreach="mw_grp" t-as="mw_tax"><t t-out="mw_tax.get('tax_group_name')"/></t></t>)</t></th>
+                            <th class="mw-ttc-head">TOTAL TTC</th>
+                        </tr>
+                        <tr>
+                            <td><span t-field="o.amount_untaxed" t-options="{'widget':'float','precision':2}"/></td>
+                            <td><span t-field="o.amount_tax" t-options="{'widget':'float','precision':2}"/></td>
+                            <td><span t-field="o.amount_total" t-options="{'widget':'float','precision':2}"/></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr></table>
+
+        </div>
+    </template>
+
+    <template id="report_sale_mw">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="custom_reports.external_layout_sale_mw"><t t-call="custom_reports.report_sale_mw_document"/></t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_sale_mw" model="ir.actions.report">
+        <field name="name">Devis MW</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_sale_mw</field>
+        <field name="report_file">custom_reports.report_sale_mw</field>
+        <field name="print_report_name">'Devis - %s' % (object.name)</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_reports.paperformat_mw_devis"/>
+    </record>
+
+</odoo>

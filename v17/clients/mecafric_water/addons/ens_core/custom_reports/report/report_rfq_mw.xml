@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="external_layout_rfq_mw">
+        <div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_mw"/>
+            <t t-out="0"/>
+            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_footer_mw"/>
+        </div>
+    </template>
+
+    <template id="report_rfq_mw_document">
+        <t t-set="o" t-value="o.with_context(lang='fr_FR')"/>
+        <t t-call="custom_reports.mw_styles"/>
+        <div class="page mw-doc">
+            
+            <table class="mw-meta"><tr class="mw-head-line">
+                <td style="width:56%;"><h1><span class="mw-title-word">DEMANDE DE PRIX</span> - N° <span class="mw-ref" t-field="o.name"/></h1></td>
+                <td class="mw-partner" style="width:44%;"><div class="mw-client-name"><span class="mw-bullet"/><span t-field="o.partner_id.commercial_partner_id.name"/></div></td>
+            </tr><tr>
+                <td style="width:56%;">
+                    <div class="mw-meta-row"><span class="mw-label">Date</span> : <span class="mw-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">N° DA Client</span> : <span class="mw-value"><span t-field="o.partner_ref"/></span></div>
+                </td>
+                <td class="mw-partner" style="width:44%;">
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Code FR</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ref"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">ICE</span> : <span class="mw-value"><span t-field="o.partner_id.commercial_partner_id.ice"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-value mw-addr"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-bullet"/><span class="mw-label">Tél.</span> : <span class="mw-value"><span t-out="o.partner_id.phone or o.partner_id.mobile"/></span></div>
+                </td>
+            </tr></table>
+
+            <img t-if="o.company_id.intro_image_rfq" class="mw-intro" t-att-src="image_data_uri(o.company_id.intro_image_rfq)" alt=""/>
+
+            <t t-set="mw_columns" t-value="5 if o.print_with_ref else 4"/>
+            <table class="mw-lines">
+                <colgroup>
+                    <col t-if="o.print_with_ref"/>
+                    <col/>
+                    <col/><col/><col/>
+                </colgroup>
+                <thead><tr><th t-if="o.print_with_ref">Réf.</th><th>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <tbody>
+                    <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
+                        <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
+                        <tr t-else="">
+                            <td t-if="o.print_with_ref" class="mw-code"><span t-out="line.product_id.default_code"/></td>
+                            <td class="mw-description"><span t-field="line.name"/></td>
+                            <td class="mw-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}"/></td>
+                            <td class="mw-money mw-blank"><div class="mw-blank-box">&#160;</div></td>
+                            <td class="mw-money mw-blank"><div class="mw-blank-box">&#160;</div></td>
+                        </tr>
+                    </t>
+                    <tr t-foreach="range(max(0, 6 - len(o.order_line)))" t-as="mw_empty"><td t-foreach="range(mw_columns)" t-as="mw_col">&#160;</td></tr>
+                </tbody>
+            </table>
+
+            <t t-set="mw_tax_totals" t-value="o.tax_totals or {}"/>
+            <table class="mw-totals3 no-border-table" style="width:68%;margin-left:auto;">
+                <tr>
+                    <th>Total HT</th>
+                    <th>TVA<t t-if="mw_tax_totals.get('groups_by_subtotal')"> (<t t-foreach="mw_tax_totals.get('groups_by_subtotal', {}).values()" t-as="mw_grp"><t t-foreach="mw_grp" t-as="mw_tax"><t t-out="mw_tax.get('tax_group_name')"/></t></t>)</t></th>
+                    <th class="mw-ttc-head">TOTAL TTC</th>
+                </tr>
+                <tr>
+                    <td><span t-field="o.amount_untaxed" t-options="{'widget':'float','precision':2}"/></td>
+                    <td><span t-field="o.amount_tax" t-options="{'widget':'float','precision':2}"/></td>
+                    <td><span t-field="o.amount_total" t-options="{'widget':'float','precision':2}"/></td>
+                </tr>
+            </table>
+
+            <table class="mw-signatures"><tr>
+                <td style="width:70mm;"><div class="mw-sign-box">Cachet et signature MECAFRIC WATER<t t-if="o.print_with_signature"><img t-if="o.user_id.signature_image" t-att-src="image_data_uri(o.user_id.signature_image)" alt="Signature"/><img t-elif="o.company_id.stamp_image" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet"/></t></div></td>
+            </tr></table>
+
+            <div t-if="o.notes" style="margin-top:4mm;"><span t-field="o.notes"/></div>
+        </div>
+    </template>
+
+    <template id="report_rfq_mw">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="custom_reports.external_layout_rfq_mw"><t t-call="custom_reports.report_rfq_mw_document"/></t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_rfq_mw" model="ir.actions.report">
+        <field name="name">Demande de prix MW</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_rfq_mw</field>
+        <field name="report_file">custom_reports.report_rfq_mw</field>
+        <field name="print_report_name">'DP - %s' % (object.name)</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_reports.paperformat_mw"/>
+    </record>
+
+</odoo>

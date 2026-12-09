@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <!-- Onglet "Options d'impression" : chaque reglage n'apparait que pour les modeles qui l'utilisent reellement
+         (inventaire fait le 2026-12-09 sur les gabarits ; WATER = gabarits MEC pour achat, reception, demande de prix). -->
+    <record id="view_company_form_custom_reports" model="ir.ui.view">
+        <field name="name">res.company.form.custom.reports</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Options d'impression">
+                    <group>
+                        <group string="Paramètres d'impression">
+                            <field name="print_template" />
+                            <field name="closing_message" placeholder="Nous vous remercions de votre attention" invisible="print_template != 'mec'" />
+                            <field name="primary_color" widget="color" string="Couleur primaire" invisible="print_template not in ('db', 'mec')" />
+                            <field name="header_background_color" widget="color" string="Couleur arrière-plan entête" invisible="print_template != 'mec'" />
+                            <field name="report_show_project" invisible="print_template != 'db'" />
+                        </group>
+                    </group>
+
+                    <!-- MEC / DM / WATER -->
+                    <separator string="Configuration de l'en-tête" invisible="print_template not in ('mec', 'dm', 'water')" />
+                    <group invisible="print_template not in ('mec', 'dm', 'water')">
+                        <group string="En-tête">
+                            <field name="mec_header_type" />
+                            <field name="mec_header_style" invisible="print_template != 'mec'" />
+                        </group>
+                        <group string="Options d'affichage" invisible="print_template != 'mec'">
+                            <field name="mec_show_closing_message" />
+                        </group>
+                    </group>
+                    <!-- Images communes a tous les modeles (M-071) : chaque champ n'apparait que pour les modeles qui l'utilisent -->
+                    <separator string="Images des documents" invisible="print_template == 'odoo'" />
+                    <group invisible="print_template == 'odoo'">
+                        <group string="En-têtes">
+                            <field name="header_image_mec" widget="image" class="oe_avatar" invisible="print_template not in ('mec', 'dm', 'water', 'mw')" />
+                            <field name="header_image_delivery_mec" widget="image" class="oe_avatar" invisible="print_template not in ('dm', 'mw')" />
+                            <field name="invoice_mec_header_type" invisible="print_template not in ('mec', 'water')" />
+                            <field name="header_image_invoice_mec" widget="image" class="oe_avatar" invisible="print_template not in ('mec', 'water', 'dm', 'mw') or (print_template in ('mec', 'water') and invoice_mec_header_type != 'image')" />
+                        </group>
+                        <group string="Pied de page et cachet">
+                            <field name="footer_db_type" widget="radio" invisible="print_template != 'db'" />
+                            <field name="footer_image_mec" widget="image" class="oe_avatar" invisible="print_template not in ('mec', 'dm', 'water', 'mw', 'db') or (print_template == 'db' and footer_db_type != 'image')" />
+                            <field name="footer_text_db" invisible="print_template != 'db' or footer_db_type != 'text'" placeholder="Laissez vide pour utiliser les informations fiscales par défaut" />
+                            <field name="stamp_image" widget="image" class="oe_avatar" />
+                        </group>
+                    </group>
+                    <group invisible="print_template not in ('dm', 'mw')">
+                        <group string="Messages">
+                            <field name="intro_image_sale" widget="image" class="oe_avatar" />
+                            <field name="intro_image_rfq" widget="image" class="oe_avatar" />
+                        </group>
+                        <group string="Conditions générales">
+                            <field name="cg_image_sale" widget="image" class="oe_avatar" invisible="print_template != 'mw'" />
+                            <field name="cg_image_invoice" widget="image" class="oe_avatar" invisible="print_template != 'mw'" />
+                            <field name="cg_image_delivery" widget="image" class="oe_avatar" />
+                            <field name="cg_image_purchase" widget="image" class="oe_avatar" invisible="print_template != 'mw'" />
+                        </group>
+                    </group>
+
+                    <!-- DB -->
+                    <separator string="Configuration Facture DB" invisible="print_template != 'db'" />
+                    <group invisible="print_template != 'db'">
+                        <group string="Position bloc infos">
+                            <field name="invoice_info_position" widget="radio" />
+                        </group>
+                    </group>
+
+                    <!-- Logo : ENS / DB / MEC / WATER -->
+                    <separator string="Configuration du logo" invisible="print_template not in ('ens', 'db', 'mec', 'water')" />
+                    <group invisible="print_template not in ('ens', 'db', 'mec', 'water')">
+                        <group string="Taille du logo">
+                            <field name="logo_height" />
+                            <field name="logo_width" />
+                        </group>
+                    </group>
+
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
