@@ -37,20 +37,19 @@
                 </td>
             </tr></table>
 
-            <t t-set="mw_columns" t-value="5 if o.print_with_ref else 4"/>
-            <table class="mw-lines">
+            <t t-set="mw_columns" t-value="4"/>
+            <table class="mw-lines mw-lines-ens">
                 <colgroup>
-                    <col t-if="o.print_with_ref"/>
                     <col/>
                     <col/><col/><col/>
                 </colgroup>
-                <thead><tr><th t-if="o.print_with_ref">Réf.</th><th>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf. </t>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.invoice_line_ids.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type in ('line_section', 'line_note')" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
                         <tr t-elif="line.display_type == 'product'">
-                            <td t-if="o.print_with_ref" class="mw-code"><span t-out="line.product_id.default_code"/></td>
-                            <td class="mw-description"><span t-out="line.name"/></td>
+                            
+                            <td class="mw-description"><t t-if="o.print_with_ref and line.product_id.default_code"><span class="mw-ref-inline" t-out="line.product_id.default_code"/></t><span t-out="line.name"/></td>
                             <td class="mw-center"><span t-field="line.quantity" t-options="{'widget':'float','precision':0 if line.quantity == int(line.quantity) else 2}"/></td>
                             <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="line.discount" class="mw-discount">Remise <span t-field="line.discount" t-options="{'widget':'float','precision':2}"/> %</span></td>
                             <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
@@ -63,7 +62,7 @@
             <table class="mw-bottom-row"><tr>
                 <td class="mw-sign-col">
                     <div class="mw-sign-box" style="text-align:left;height:auto;padding:0;">
-                        <t t-if="o.print_with_signature"><img t-if="o.company_id.stamp_image" style="max-height:28mm;margin:0;" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet"/><img t-elif="o.invoice_user_id.signature_image" style="max-height:28mm;margin:0;" t-att-src="image_data_uri(o.invoice_user_id.signature_image)" alt="Signature"/></t>
+                        <t t-if="o.print_with_signature"><img t-if="o.company_id.stamp_image" style="max-height:28mm;margin:0;" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet"/></t>
                     </div>
                 </td>
                 <td class="mw-totals-col">

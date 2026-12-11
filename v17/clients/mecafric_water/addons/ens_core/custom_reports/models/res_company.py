@@ -204,6 +204,13 @@ class ResCompany(models.Model):
         help="Cachet imprime avec l'option 'Imprimer avec signature'.",
     )
 
+    # Texte du delai de livraison imprime sur les devis DM et MW (M-088)
+    quote_delivery_delay_text = fields.Char(
+        string="Délai de livraison (devis)",
+        help="Texte imprime sur la ligne 'Delai de livraison' des devis DM et MW, "
+        "par exemple 'Disponible sauf vente'. Vide : date d'engagement de la commande.",
+    )
+
     # Position du bloc infos facture (Template DB)
     invoice_info_position = fields.Selection(
         [

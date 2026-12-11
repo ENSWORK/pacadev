@@ -50,6 +50,7 @@
                         <group string="Messages">
                             <field name="intro_image_sale" widget="image" class="oe_avatar" />
                             <field name="intro_image_rfq" widget="image" class="oe_avatar" />
+                            <field name="quote_delivery_delay_text" placeholder="Disponible sauf vente" />
                         </group>
                         <group string="Conditions générales">
                             <field name="cg_image_sale" widget="image" class="oe_avatar" invisible="print_template != 'mw'" />

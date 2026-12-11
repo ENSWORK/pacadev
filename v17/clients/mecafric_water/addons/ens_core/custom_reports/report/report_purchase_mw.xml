@@ -32,20 +32,19 @@
                 </td>
             </tr></table>
 
-            <t t-set="mw_columns" t-value="5 if o.print_with_ref else 4"/>
+            <t t-set="mw_columns" t-value="4"/>
             <table class="mw-lines">
                 <colgroup>
-                    <col t-if="o.print_with_ref"/>
                     <col/>
                     <col/><col/><col/>
                 </colgroup>
-                <thead><tr><th t-if="o.print_with_ref">Réf.</th><th>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf. </t>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
                         <tr t-else="">
-                            <td t-if="o.print_with_ref" class="mw-code"><span t-out="line.product_id.default_code"/></td>
-                            <td class="mw-description"><span t-field="line.name"/></td>
+                            
+                            <td class="mw-description"><t t-if="o.print_with_ref and line.product_id.default_code"><span class="mw-ref-inline" t-out="line.product_id.default_code"/></t><span t-field="line.name"/></td>
                             <td class="mw-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}"/></td>
                             <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="'discount' in line._fields and line.discount" class="mw-discount">Remise <span t-field="line.discount"/> %</span></td>
                             <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
@@ -134,20 +133,19 @@
                 </td>
             </tr></table>
 
-            <t t-set="mw_columns" t-value="5 if o.print_with_ref else 4"/>
+            <t t-set="mw_columns" t-value="4"/>
             <table class="mw-lines">
                 <colgroup>
-                    <col t-if="o.print_with_ref"/>
                     <col/>
                     <col/><col/><col/>
                 </colgroup>
-                <thead><tr><th t-if="o.print_with_ref">Ref.</th><th>Description</th><th>Qty</th><th>Unit price excl.</th><th>Total excl.</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Ref. </t>Description</th><th>Qty</th><th>Unit price excl.</th><th>Total excl.</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
                         <tr t-else="">
-                            <td t-if="o.print_with_ref" class="mw-code"><span t-out="line.product_id.default_code"/></td>
-                            <td class="mw-description"><span t-field="line.name"/></td>
+                            
+                            <td class="mw-description"><t t-if="o.print_with_ref and line.product_id.default_code"><span class="mw-ref-inline" t-out="line.product_id.default_code"/></t><span t-field="line.name"/></td>
                             <td class="mw-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}"/></td>
                             <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="'discount' in line._fields and line.discount" class="mw-discount">Discount <span t-field="line.discount"/> %</span></td>
                             <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>

@@ -49,3 +49,9 @@ class StockPicking(models.Model):
         help="Afficher la colonne Prix Unitaire dans le bon de livraison. "
         "Les prix sont récupérés depuis la commande de vente liée.",
     )
+    print_with_signature = fields.Boolean(
+        string="Imprimer avec cachet",
+        default=False,
+        help="Afficher le cachet de l'utilisateur createur du document "
+        "dans la zone de signature (modeles DM).",
+    )

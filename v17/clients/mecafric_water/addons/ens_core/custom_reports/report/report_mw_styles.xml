@@ -41,7 +41,7 @@
             .mw-head-row {margin:0 0 5mm;}
             .mw-head-row td {vertical-align:top;}
             .mw-meta-box {width:100%;}
-            .mw-meta-row {padding:0 0 2.0mm;font-size:10pt;line-height:4.2mm;}
+            .mw-meta-row {padding:0 0 .8mm;font-size:10pt;line-height:4.2mm;}
             .mw-meta-row .mw-label {display:inline-block;width:36mm;font-weight:700;color:#073375;}
             .mw-meta-row .mw-value {font-weight:400;color:#073375;}
             .mw-client-name {font-size:13pt;font-weight:700;color:#073375;margin:0;line-height:1;}
@@ -54,7 +54,7 @@
             .mw-doc h1 {font-size:13pt;font-weight:700;color:#073375;margin:0;line-height:1;}
             .mw-doc h1 .mw-title-word {color:#073375;font-family:'MW Impact',Impact,sans-serif;font-weight:400;font-size:19pt;letter-spacing:0;}
             .mw-doc h1 {white-space:nowrap;}
-            .mw-meta {width:100%;margin:0 0 5mm;}
+            .mw-meta {width:100%;margin:0 0 2mm;}
             .mw-meta td {vertical-align:top;}
             /* Maquette : titre et nom client sur la meme ligne de base ; titre -> 1re ligne 8,9 mm (pas 6,0) ;
                nom client -> 1re ligne 5,7 mm (pas 5,8, adresse sur 2 lignes a 4,2 mm) */
@@ -62,21 +62,21 @@
             .mw-meta tr.mw-head-line + tr td {padding:5.2mm 0 0 0 !important;}
             .mw-meta tr.mw-head-line + tr td.mw-partner {padding:1.7mm 0 0 0 !important;}
             .mw-meta .mw-meta-row .mw-value {color:#073375;margin-left:2.5mm;}
-            .mw-partner .mw-meta-row {font-size:10pt;padding:0 0 1.6mm;line-height:4.3mm;}
+            .mw-partner .mw-meta-row {font-size:10pt;padding:0 0 .8mm;line-height:4.3mm;}
             /* Maquette : deux-points a 20,3 mm du debut du libelle ; adresse sans libelle, directement apres la puce */
             .mw-partner .mw-meta-row .mw-label {width:19.7mm;}
             .mw-partner .mw-meta-row .mw-value.mw-addr {width:80mm;margin-left:0;}
             .mw-partner .mw-meta-row .mw-value {display:inline-block;vertical-align:top;width:45mm;}
 
             /* Message d'introduction (bandeau image) */
-            .mw-intro {width:100%;display:block;margin:0 0 4mm;}
+            .mw-intro {width:100%;display:block;margin:0 0 1.5mm;}
 
             /* Tableau des lignes */
             .mw-doc table.mw-lines {margin:0;width:100%;table-layout:auto;}
             .mw-lines thead {display:table-header-group;}
             .mw-lines th {background:#00AEEF !important;color:#FFFFFF !important;text-align:center;font-weight:700;padding:2mm 2mm;white-space:nowrap;font-size:10pt;line-height:1.2;border-right:.5pt solid #fff !important;}
             .mw-lines th:last-child {border-right:0 !important;}
-            .mw-lines tbody td {padding:1.6mm 1mm;vertical-align:middle;height:8.5mm;font-size:10pt;font-weight:400;line-height:1.2;color:#000000;border:0 !important;border-bottom:1.5pt solid #fff !important;word-wrap:break-word;}
+            .mw-lines tbody td {padding:1.2mm 1mm;vertical-align:middle;height:6.5mm;font-size:8pt;font-weight:400;line-height:1.2;color:#000000;border:0 !important;border-bottom:1.5pt solid #fff !important;word-wrap:break-word;}
             .mw-lines tbody tr {page-break-inside:avoid;}
             .mw-lines tbody tr td {background:#E9F7FE !important;}
             .mw-lines tbody tr:nth-child(even) td {background:#ffffff !important;}
@@ -88,7 +88,7 @@
             }
             .mw-description {white-space:pre-line;}
             .mw-center {text-align:center;}
-            .mw-code {font-size:10pt;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word;}
+            .mw-code {font-size:8pt;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word;}
             .mw-money {text-align:right;white-space:nowrap;}
             /* Qte / P.U. / Total (et Qte commandee / livree / recue) : colonnes ajustees a leur contenu le plus large
                (en-tete compris, sans retour a la ligne) ; la designation prend toute la place restante. */
@@ -111,12 +111,20 @@
             .mw-totals-col {width:68%;}
             .mw-totals-col .mw-words {margin-top:3mm;}
             .mw-totals3 {width:100%;border:0 !important;}
-            .mw-totals3 th {background:#82D4F7;color:#073375;font-weight:700;font-size:10pt;padding:2mm 1mm;text-align:center;border-right:1.5pt solid #fff !important;}
+            .mw-totals3 th {background:#82D4F7;color:#073375;font-weight:700;font-size:10pt;padding:1.2mm 1mm;text-align:center;border-right:1.5pt solid #fff !important;}
             .mw-totals3 th.mw-ttc-head {background:#00AEEF;color:#FFFFFF;}
             .mw-totals3 th:last-child {border-right:0 !important;}
-            .mw-totals3 td {background:#E9F7FE;color:#073375;font-weight:700;font-size:10pt;padding:3mm 1mm;text-align:center;border-right:1.5pt solid #fff !important;}
+            .mw-totals3 td {background:#E9F7FE;color:#073375;font-weight:700;font-size:10pt;padding:1.8mm 1mm;text-align:center;border-right:1.5pt solid #fff !important;}
             .mw-totals3 td:last-child {border-right:0 !important;}
             .mw-totals3,.mw-totals3 tbody,.mw-totals3 tr,.mw-totals3 th,.mw-totals3 td {border-top:0 !important;border-left:0 !important;outline:0 !important;box-shadow:none !important;}
+
+            /* M-088 C6 : totaux reduits a la largeur du bloc DM (3 cases conservees) */
+            .mw-doc table.mw-totals3 {width:80mm !important;margin-left:auto !important;}
+            /* M-088 C4 : colonne unique Ref. + Designation, en-tete a gauche */
+            .mw-lines th.mw-th-left {text-align:left;}
+            .mw-lines .mw-ref-inline {margin-right:2mm;}
+            /* M-088 FA1 : lignes de facture sans fond, simple filet gris par ligne */
+            .mw-lines.mw-lines-ens tbody tr td {background:transparent !important;border:0 !important;border-bottom:0.25mm solid #C8C8C8 !important;}
 
             /* Conditions generales (bloc encadre) */
             .mw-terms {width:100%;margin:5mm 0 0;padding:2.5mm 4mm;border:1px solid #9fb6cc !important;color:#444;page-break-inside:avoid;font-size:6.3pt;font-weight:400;line-height:1.2;}

@@ -128,7 +128,7 @@
             <t t-if="o.print_with_visa">
                 <table class="dm-signatures dm-delivery-sign">
                     <tr>
-                        <td><div class="dm-sign-box">Service Réception</div></td>
+                        <td><div class="dm-sign-box">Service Réception<img t-if="o.print_with_signature and o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" alt="Cachet utilisateur" /></div></td>
                         <td style="width:8%;"/>
                         <td><div class="dm-sign-box">Fournisseur</div></td>
                     </tr>

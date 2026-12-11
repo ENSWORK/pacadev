@@ -59,7 +59,7 @@
             .dm-totals .dm-amount {text-align:right !important;color:#000;white-space:nowrap;}
             .dm-totals .dm-ttc td {background:#073375;color:white;}
             .dm-totals .dm-ttc td:first-child {text-align:center !important;}
-            .dm-signature {width:70mm;height:50mm;margin:1mm 3mm 7mm;border:.3mm dashed #d9d9d9 !important;text-align:center;color:#000;padding:4mm 3mm;box-sizing:border-box;page-break-inside:avoid;font-weight:700;}
+            .dm-signature {width:70mm;height:50mm;margin:1mm 3mm 7mm;border:0 !important;text-align:center;color:#000;padding:4mm 3mm;box-sizing:border-box;page-break-inside:avoid;font-weight:700;}
             .dm-signature img {max-height:35mm;max-width:100%;display:block;margin:3mm auto 0;object-fit:contain;}
             .dm-terms {width:100%;height:18mm;margin:8mm 0 0;border:1px solid #aeadc8 !important;padding:2mm 4mm;color:#666;page-break-inside:avoid;font-size:7pt;font-weight:400;line-height:1.15;overflow:hidden;}
             .dm-terms h2 {font-family:DMTitle,Anton,sans-serif;font-weight:400;font-size:9pt;color:#202f78;text-decoration:underline;margin:0 0 1mm;}
@@ -131,7 +131,7 @@ table.no-internal-borders, .no-internal-borders tr, .no-internal-borders td, .no
                 <td class="dm-left" style="border:0 !important;">
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Date de l’offre :</span><span class="dm-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Validité de l’offre :</span><span class="dm-value"><span t-if="o.validity_date" t-field="o.validity_date" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
-                    <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Délai de livraison :</span><span class="dm-value"><span t-if="o.commitment_date" t-field="o.commitment_date" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
+                    <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Délai de livraison :</span><span class="dm-value"><t t-if="o.company_id.quote_delivery_delay_text"><span t-field="o.company_id.quote_delivery_delay_text" /></t><span t-elif="o.commitment_date" t-field="o.commitment_date" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Mode de paiement :</span><span class="dm-value"><span t-field="o.payment_term_id.name" /></span></div>
                 </td>
                 <td class="dm-gap" style="border:0 !important;" />
@@ -181,7 +181,7 @@ table.no-internal-borders, .no-internal-borders tr, .no-internal-borders td, .no
                     <tr class="dm-ttc" style="border:0 !important;"><td style="border:0 !important;">TOTAL TTC</td><td class="dm-amount" style="border:0 !important;"><span t-field="o.amount_total" t-options="{'widget':'float','precision':2}" /> <span t-field="o.currency_id.symbol" /></td></tr>
                 </table></div>
                 <div class="dm-signature">Cachet et signature MECAFRIC
-                    <t t-if="o.print_with_signature"><img t-if="o.user_id.signature_image" t-att-src="image_data_uri(o.user_id.signature_image)" alt="Signature utilisateur" /><img t-elif="o.company_id.stamp_image" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet Mecafric" /></t>
+                    <t t-if="o.print_with_signature"><img t-if="o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" alt="Cachet utilisateur" /></t>
                 </div>
                 <div class="dm-terms" style="border:1px solid #aeadc8 !important;"><h2>CONDITIONS GÉNÉRALES</h2><div class="dm-terms-columns" style="border:0 !important;">
                     <div class="dm-term-column" style="border:0 !important;"><p>* <strong>Validité de l’offre :</strong> <t t-if="o.validity_date"><t t-out="max(0, (o.validity_date - o.date_order.date()).days)" /> jours à compter de la date d’émission.</t><t t-else="">30 jours à compter de la date d’émission.</t></p><p>* <strong>Délai de livraison :</strong> à préciser selon disponibilité du stock, à compter de la réception de la commande ferme.</p></div>
