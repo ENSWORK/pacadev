@@ -168,8 +168,26 @@ class InvoiceAbstractReport(models.AbstractModel):
         as_of_date_str = form.get('as_of_date')
         as_of_date = datetime.strptime(as_of_date_str, '%Y-%m-%d').date() if as_of_date_str else date.today()
 
+        psr_mec = (getattr(company, 'statement_header_type', False) or 'standard') != 'standard'
+
         def fmt(amount):
-            return '{:,.2f}'.format(amount)
+            txt = '{:,.2f}'.format(amount)
+            if psr_mec:
+                txt = txt.replace(',', '\u00a0').replace('.', ',')
+            return txt
+
+        def fd(value):
+            if not psr_mec or not value:
+                return value or ''
+            if isinstance(value, str):
+                try:
+                    value = datetime.strptime(value[:10], '%Y-%m-%d').date()
+                except ValueError:
+                    return value
+            return value.strftime('%d/%m/%Y') if hasattr(value, 'strftime') else value
+
+        def cimg(fname):
+            return company[fname] if fname in company._fields else False
 
         partners_data = []
         for partner in self.env['res.partner'].browse(partner_ids):
@@ -187,13 +205,13 @@ class InvoiceAbstractReport(models.AbstractModel):
                     raw_prior, prior_bal = self._get_open_invoices(partner, prior_date, move_type)
                     raw_ending, ending_bal = self._get_open_invoices(partner, end, move_type)
                     prior_lines = [{
-                        'date': ln['date'], 'due_date': ln.get('due_date'), 'reference': ln['reference'],
+                        'date': fd(ln['date']), 'due_date': fd(ln.get('due_date')), 'reference': ln['reference'],
                         'original_amount': fmt(ln['original_amount']),
                         'open_amount': fmt(ln['open_amount']),
                         'balance': fmt(ln['balance']),
                     } for ln in raw_prior]
                     ending_lines = [{
-                        'date': ln['date'], 'due_date': ln.get('due_date'), 'reference': ln['reference'],
+                        'date': fd(ln['date']), 'due_date': fd(ln.get('due_date')), 'reference': ln['reference'],
                         'original_amount': fmt(ln['original_amount']),
                         'open_amount': fmt(ln['open_amount']),
                         'balance': fmt(ln['balance']),
@@ -225,15 +243,15 @@ class InvoiceAbstractReport(models.AbstractModel):
                     'ending_balance': ending_balance,
                     'aging_buckets': fmt_buckets,
                     'lines': [{
-                        'date': ln['date'],
-                        'due_date': ln.get('due_date'),
+                        'date': fd(ln['date']),
+                        'due_date': fd(ln.get('due_date')),
                         'reference': ln['reference'],
                         'original_amount': fmt(ln['original_amount']),
                         'applied_amount': fmt(ln['applied_amount']),
                         'open_amount': fmt(ln['open_amount']),
                         'balance': fmt(ln['balance']),
                         'sub_lines': [{
-                            'date': s['date'],
+                            'date': fd(s['date']),
                             'reference': s['reference'],
                             'applied_amount': fmt(s['applied_amount']),
                         } for s in ln['sub_lines']],
@@ -263,8 +281,8 @@ class InvoiceAbstractReport(models.AbstractModel):
                     if statement_type == 'outstanding' and round(balance, 2) <= 0:
                         continue
                     invoice_data.append({
-                        'invoice_date': invoice.invoice_date,
-                        'invoice_date_due': invoice.invoice_date_due,
+                        'invoice_date': fd(invoice.invoice_date),
+                        'invoice_date_due': fd(invoice.invoice_date_due),
                         'invoice_id': invoice.name,
                         'ref': invoice.ref or '',
                         'amount': fmt(abs(invoice.amount_total_signed)),
@@ -304,4 +322,9 @@ class InvoiceAbstractReport(models.AbstractModel):
             'currency': currency_symbol,
             'aging_type': aging_type,
             'statement_type': statement_type,
+            'psr_mec': psr_mec,
+            'fd': fd,
+            'psr_header_img': cimg('header_image_mec') if psr_mec and company.statement_header_type == 'image' else False,
+            'psr_footer_img': cimg('footer_image_mec') if psr_mec and company.statement_footer_type == 'image' else False,
+            'psr_stamp_img': cimg('stamp_image') if form.get('print_with_stamp') else False,
         }
