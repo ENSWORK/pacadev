@@ -39,7 +39,7 @@
                     <col/>
                     <col/><col/><col t-if="o.print_with_price"/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf. </t>Désignation</th><th>Qté<br/>commandée</th><th>Qté<br/>livrée</th><th t-if="o.print_with_price">P.U. HT</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Qté<br/>commandée</th><th>Qté<br/>livrée</th><th t-if="o.print_with_price">P.U. HT</th></tr></thead>
                 <tbody>
                     <tr t-foreach="mw_moves" t-as="line">
                         

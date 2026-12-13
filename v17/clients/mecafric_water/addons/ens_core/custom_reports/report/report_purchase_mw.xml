@@ -38,7 +38,7 @@
                     <col/>
                     <col/><col/><col/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf. </t>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
@@ -139,7 +139,7 @@
                     <col/>
                     <col/><col/><col/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Ref. </t>Description</th><th>Qty</th><th>Unit price excl.</th><th>Total excl.</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Ref.<br/></t>Description</th><th>Qty</th><th>Unit price excl.</th><th>Total excl.</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>

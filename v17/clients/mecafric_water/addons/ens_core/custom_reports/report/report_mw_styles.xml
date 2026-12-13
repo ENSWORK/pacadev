@@ -122,7 +122,7 @@
             .mw-doc table.mw-totals3 {width:80mm !important;margin-left:auto !important;}
             /* M-088 C4 : colonne unique Ref. + Designation, en-tete a gauche */
             .mw-lines th.mw-th-left {text-align:left;}
-            .mw-lines .mw-ref-inline {margin-right:2mm;}
+            .mw-lines .mw-ref-inline {display:block;margin:0;}
             /* M-088 FA1 : lignes de facture sans fond, simple filet gris par ligne */
             .mw-lines.mw-lines-ens tbody tr td {background:transparent !important;border:0 !important;border-bottom:0.25mm solid #C8C8C8 !important;}
 

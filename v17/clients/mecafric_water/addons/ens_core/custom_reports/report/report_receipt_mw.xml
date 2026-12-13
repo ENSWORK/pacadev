@@ -37,7 +37,7 @@
                     <col/>
                     <col/><col/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf. </t>Désignation</th><th>Qté commandée</th><th>Qté Reçue</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Qté commandée</th><th>Qté Reçue</th></tr></thead>
                 <tbody>
                     <tr t-foreach="mw_moves" t-as="line">
                         
