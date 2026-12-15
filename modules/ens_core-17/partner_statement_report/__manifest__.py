@@ -5,7 +5,7 @@
             Relevé de compte partenaire — module traduit en français pour afrequip
     """,
     'summary': 'Relevé de compte partenaire',
-    'version': '17.0.1.5.2',
+    'version': '17.0.1.5.3',
     'category': 'Accounting',
     'author': 'Yunus Abdulaziz',
     'website': "yuab.odoo@gmail.com",
