@@ -100,4 +100,20 @@
         <field name="header_spacing">5</field>
         <field name="dpi">90</field>
     </record>
+
+    <!-- M-088 : format unique de tout le modele DM (devis, facture, BL, reception, commande,
+         demande de prix, bouton Imprimer en modele DM) et du releve d'echeances. -->
+    <record id="paperformat_dm" model="report.paperformat">
+        <field name="name">Format DM (Mecafric)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">23</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">35</field>
+        <field name="dpi">90</field>
+    </record>
 </odoo>

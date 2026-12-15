@@ -1,6 +1,6 @@
 {
     "name": "Enswork Reports - Mecafric Water",
-    "version": "17.0.1.54.0",
+    "version": "17.0.1.56.0",
     "category": "Sales",
     "summary": "Rapports Enswork (DB/ENS/MEC/WATER historiques) + modeles MW dedies",
     "author": "ENSWORK",

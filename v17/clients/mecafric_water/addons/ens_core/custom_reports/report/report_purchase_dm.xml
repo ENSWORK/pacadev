@@ -10,7 +10,7 @@
         <field name="print_report_name">'BC_%s' % (object.name)</field>
         <field name="binding_model_id" eval="False"/>
         <field name="binding_type">report</field>
-        <field name="paperformat_id" ref="custom_reports.paperformat_dm_operations" />
+        <field name="paperformat_id" ref="custom_reports.paperformat_dm" />
     </record>
 
     
@@ -24,7 +24,7 @@
         <field name="print_report_name">'PO_%s' % (object.name)</field>
         <field name="binding_model_id" ref="purchase.model_purchase_order" />
         <field name="binding_type">report</field>
-        <field name="paperformat_id" ref="custom_reports.paperformat_dm_operations" />
+        <field name="paperformat_id" ref="custom_reports.paperformat_dm" />
     </record>
 <template id="external_layout_header_purchase_order_dm"><div class="header" style="height:33mm;margin:0;padding:0;background:#fff;"><t t-if="o.company_id.mec_header_type == 'image' and o.company_id.header_image_mec"><img alt="Mecafric — Industrial Fluid Systems" style="width:100%;max-width:100%;max-height:33mm;display:block;object-fit:contain;"  t-att-src="image_data_uri(o.company_id.header_image_mec)"/></t></div></template>
     <template id="external_layout_footer_purchase_order_dm"><div class="footer" style="height:24mm;margin:0;padding:0;"><t t-if="o.company_id.footer_image_mec"><img alt="Pied de page Mecafric" style="width:100%;max-width:100%;max-height:24mm;display:block;object-fit:contain;"  t-att-src="image_data_uri(o.company_id.footer_image_mec)"/></t></div></template>
