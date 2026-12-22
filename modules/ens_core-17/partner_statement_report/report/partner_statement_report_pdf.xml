@@ -18,8 +18,32 @@
         </xpath>
     </template>
 
+    <!-- M-088 : mise en page du releve d'echeances (en-tete image ou logo, pied image ou texte) -->
+    <template id="psr_external_layout_mec">
+        <div class="header" style="height:33mm;margin:0;padding:0;">
+            <img t-if="psr_header_img" t-att-src="image_data_uri(psr_header_img)" style="position:relative;left:-1.5mm;width:100%;max-width:100%;max-height:33mm;display:block;object-fit:contain;"/>
+            <img t-elif="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height:22mm;max-width:75mm;"/>
+        </div>
+        <div class="article o_report_layout_standard" t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+        <div class="footer" style="height:24mm;margin:0;padding:0;">
+            <img t-if="psr_footer_img" t-att-src="image_data_uri(psr_footer_img)" style="width:100%;max-width:100%;max-height:21mm;display:block;object-fit:contain;"/>
+            <div t-else="" style="text-align:center;font-size:8pt;"><span t-field="company.report_footer"/></div>
+            <div style="text-align:center;font-size:8pt;">Page <span class="page"/> / <span class="topage"/></div>
+        </div>
+    </template>
+
     <!-- Document template - called once per partner -->
     <template id="customer_statement_document">
+        <t t-if="psr_mec">
+            <t t-set="company" t-value="env.company"/>
+            <t t-set="o" t-value="partner['partner_record']"/>
+            <t t-call="partner_statement_report.psr_external_layout_mec">
+                <t t-call="partner_statement_report.customer_statement_page"/>
+            </t>
+        </t>
+        <t t-else="">
         <t t-call="web.external_layout">
             <t t-set="company" t-value="env.company"/>
             <t t-set="o" t-value="partner['partner_record']"/>
@@ -35,8 +59,45 @@
                     <t t-if="o.ice"><br/><strong>I.C.E. : </strong><span t-esc="o.ice"/></t>
                 </address>
             </t>
-            <div class="page">
+            <t t-call="partner_statement_report.customer_statement_page"/>
+        </t>
+        </t>
+    </template>
+
+    <template id="customer_statement_page">
+            <div class="page" t-att-class="'page psr-mec' if psr_mec else 'page'">
                 <div id="oe_structure" class="oe_structure"/>
+                <t t-if="psr_mec">
+                    <t t-set="psr_p" t-value="o.commercial_partner_id"/>
+                    <style>
+                        .psr-mec {font-size:10pt;}
+                        .psr-mec table.table {font-size:9pt;table-layout:auto !important;}
+                        .psr-mec table.table td:nth-child(1), .psr-mec table.table td:nth-child(2), .psr-mec table.table td[style*="text-align:right"] {white-space:nowrap;}
+                        .psr-mec .psr-info td {padding:0 0 0.8mm;vertical-align:top;}
+                    </style>
+                    <table style="width:100%;margin:0 0 3mm;"><tr>
+                        <td style="width:50%;vertical-align:top;">
+                            <h2 style="margin:0;">
+                                <t t-if="statement_type == 'activity'">Relevé d'activité</t>
+                                <t t-elif="statement_type == 'detailed_activity'">Relevé d'activité détaillé</t>
+                                <t t-elif="statement_type == 'all_invoices'">Toutes les factures</t>
+                                <t t-else="">Relevé d'échéances</t>
+                            </h2>
+                            <div style="margin-top:2mm;white-space:nowrap;"><strong>Du : </strong><span t-esc="fd(start_date or as_of_date)"/>&#160;&#160;&#160;<strong>Au : </strong><span t-esc="fd(end_date or as_of_date)"/></div>
+                        </td>
+                        <td style="width:50%;vertical-align:top;">
+                            <table class="psr-info" style="width:100%;">
+                                <tr><td colspan="2"><strong t-esc="psr_p.name"/></td></tr>
+                                <tr><td style="width:28mm;"><strong>Code client :</strong></td><td><span t-esc="psr_p.ref or ''"/></td></tr>
+                                <tr><td><strong>Adresse :</strong></td><td><span t-esc="', '.join(filter(None, [psr_p.street, psr_p.street2, psr_p.zip, psr_p.city]))"/></td></tr>
+                                <tr><td><strong>ICE :</strong></td><td><span t-esc="psr_p.ice or ''"/></td></tr>
+                                <tr><td><strong>Tél. :</strong></td><td><span t-esc="psr_p.phone or psr_p.mobile or ''"/></td></tr>
+                            </table>
+                        </td>
+                    </tr></table>
+                    <div t-if="company.statement_intro_text" style="margin:0 0 3mm;white-space:pre-line;"><t t-esc="company.statement_intro_text"/></div>
+                </t>
+                <t t-else="">
                 <div class="row mt16 mb16" style="align-items:center;">
                     <div class="col-6">
                         <h2 style="margin:0;">
@@ -52,6 +113,8 @@
                         <strong>Au : </strong><span t-esc="end_date or as_of_date"/>
                     </div>
                 </div>
+
+                </t>
 
                 <!-- Activity -->
                 <t t-if="statement_type == 'activity'">
@@ -358,8 +421,11 @@
                         </table>
                     </t>
                 </t>
+                <table t-if="psr_mec and (company.statement_closing_text or psr_stamp_img)" style="width:100%;margin-top:6mm;page-break-inside:avoid;"><tr>
+                    <td style="width:60%;vertical-align:top;white-space:pre-line;"><t t-esc="company.statement_closing_text or ''"/></td>
+                    <td style="width:40%;text-align:center;vertical-align:top;"><img t-if="psr_stamp_img" t-att-src="image_data_uri(psr_stamp_img)" style="max-height:35mm;max-width:60mm;"/></td>
+                </tr></table>
             </div>
-        </t>
     </template>
     <!-- Main template -->
     <template id="customer_report_template">

@@ -33,6 +33,7 @@
                         </group>
                         <group>
                             <field name="exclude_zero_balance"/>
+                            <field name="print_with_stamp"/>
                         </group>
                     </group>
                     <group string="Échéances">

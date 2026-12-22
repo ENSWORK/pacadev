@@ -5,7 +5,7 @@
             Relevé de compte partenaire — module traduit en français pour afrequip
     """,
     'summary': 'Relevé de compte partenaire',
-    'version': '17.0.1.4.2',
+    'version': '17.0.1.5.3',
     'category': 'Accounting',
     'author': 'Yunus Abdulaziz',
     'website': "yuab.odoo@gmail.com",
@@ -21,10 +21,12 @@
         'security/ir.model.access.csv',
         # Data
         'data/mail_template.xml',
+        'data/paperformat.xml',
         # Wizard
         'wizard/partner_statement_view.xml',
         # Report
         'report/partner_statement_report_pdf.xml',
+        'views/res_company_views.xml',
         # Views
         'views/menus.xml',
     ],

@@ -46,6 +46,7 @@ class CustomerStatementWizard(models.TransientModel):
     )
     exclude_zero_balance = fields.Boolean(string="Exclure les clients à solde nul", default=False)
     show_aging_buckets = fields.Boolean(string="Afficher l'analyse des échéances", default=True)
+    print_with_stamp = fields.Boolean(string="Imprimer avec le cachet de la société", default=False)
     aging_type = fields.Selection(
         [('days', 'Par jours'), ('months', 'Par mois')],
         string="Méthode d'analyse",
@@ -245,6 +246,7 @@ class CustomerStatementWizard(models.TransientModel):
                 'exclude_zero_balance': self.exclude_zero_balance,
                 'show_aging_buckets': self.show_aging_buckets,
                 'aging_type': self.aging_type,
+                'print_with_stamp': self.print_with_stamp,
             }
         }
 
