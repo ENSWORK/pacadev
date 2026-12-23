@@ -24,7 +24,7 @@
                 <td style="width:56%;">
                     <div class="mw-meta-row"><span class="mw-label">Date de l'offre</span> : <span class="mw-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
                     <div class="mw-meta-row"><span class="mw-label">Validit&#233; de l'offre</span> : <span class="mw-value"><span t-if="o.validity_date" t-field="o.validity_date" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
-                    <div class="mw-meta-row"><span class="mw-label">D&#233;lai de livraison</span> : <span class="mw-value"><t t-if="o.company_id.quote_delivery_delay_text"><span t-field="o.company_id.quote_delivery_delay_text"/></t><span t-elif="o.commitment_date" t-field="o.commitment_date" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
+                    <div class="mw-meta-row"><span class="mw-label">D&#233;lai de livraison</span> : <span class="mw-value"><t t-if="o.delivery_delay_text"><span t-field="o.delivery_delay_text"/></t><span t-elif="o.commitment_date" t-field="o.commitment_date" t-options="{'format':'dd/MM/yyyy'}"/></span></div>
                     <div class="mw-meta-row"><span class="mw-label">Mode de paiement</span> : <span class="mw-value"><span t-field="o.payment_term_id.name"/></span></div>
                 </td>
                 <td class="mw-partner" style="width:44%;">
@@ -40,13 +40,14 @@
 
             <!-- Tableau des lignes : Ref / Designation / Qte / P.U. HT / Total HT (pas de colonne Unite) -->
             <t t-set="mw_lines" t-value="o.order_line.filtered(lambda l: not l.display_type)"/>
-            <t t-set="mw_columns" t-value="4"/>
+            <t t-set="mw_show_disc" t-value="o.env.user.has_group('product.group_discount_per_so_line') and any(('discount' in l._fields) and l.discount for l in o.order_line)"/>
+            <t t-set="mw_columns" t-value="4 + (1 if mw_show_disc else 0)"/>
             <table class="mw-lines no-border-table">
                 <colgroup>
                     <col/>
-                    <col/><col/><col/>
+                    <col/><col/><col t-if="mw_show_disc"/><col/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">R&#233;f.<br/></t>D&#233;signation</th><th>Qt&#233;</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">R&#233;f.<br/></t>D&#233;signation</th><th>Qt&#233;</th><th>P.U. HT</th><th t-if="mw_show_disc">Remise</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
@@ -55,7 +56,8 @@
                             
                             <td class="mw-description"><t t-if="o.print_with_ref and mw_code"><span class="mw-ref-inline" t-out="mw_code"/></t><span t-out="line.name"/></td>
                             <td class="mw-center"><span t-field="line.product_uom_qty" t-options="{'widget':'float','precision':0 if line.product_uom_qty == int(line.product_uom_qty) else 2}"/></td>
-                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="line.discount" class="mw-discount">Remise <span t-field="line.discount" t-options="{'widget':'float','precision':2}"/> %</span></td>
+                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/></td>
+                            <td t-if="mw_show_disc" class="mw-center"><t t-if="line.discount" t-out="('%.2f' % line.discount).replace('.', ',') + ' %'"/></td>
                             <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
                         </tr>
                     </t>

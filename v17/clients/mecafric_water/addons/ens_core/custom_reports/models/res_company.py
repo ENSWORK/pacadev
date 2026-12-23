@@ -50,9 +50,14 @@ class ResCompany(models.Model):
         help="Imprimee en bas du bon de livraison. Laisser vide : aucune.",
     )
     cg_image_purchase = fields.Binary(
-        string="Conditions generales Bon de commande",
+        string="Conditions generales Bon de commande (FR)",
         attachment=True,
         help="Page 2 du bon de commande quand l'option \"Imprimer avec conditions generales\" est cochee. Laisser vide : aucune.",
+    )
+    cg_image_purchase_en = fields.Binary(
+        string="Conditions generales Bon de commande (EN)",
+        attachment=True,
+        help="Page 2 du bon de commande en anglais quand l'option \"Imprimer avec conditions generales\" est cochee. Laisser vide : aucune.",
     )
 
     print_template = fields.Selection(
@@ -202,13 +207,6 @@ class ResCompany(models.Model):
         string="Cachet de la societe",
         attachment=True,
         help="Cachet imprime avec l'option 'Imprimer avec signature'.",
-    )
-
-    # Texte du delai de livraison imprime sur les devis DM et MW (M-088)
-    quote_delivery_delay_text = fields.Char(
-        string="Délai de livraison (devis)",
-        help="Texte imprime sur la ligne 'Delai de livraison' des devis DM et MW, "
-        "par exemple 'Disponible sauf vente'. Vide : date d'engagement de la commande.",
     )
 
     # Position du bloc infos facture (Template DB)

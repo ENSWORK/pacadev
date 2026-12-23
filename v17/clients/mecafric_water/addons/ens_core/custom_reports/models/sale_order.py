@@ -52,6 +52,13 @@ class SaleOrder(models.Model):
         help="Afficher la colonne N° dans le tableau des articles. "
         "La numérotation est calculée automatiquement (sl_no).",
     )
+    # Delai de livraison imprime sur le devis DM et MW (M-088, remplace le champ de la fiche societe)
+    delivery_delay_text = fields.Char(
+        string="Délai de livraison",
+        default="Disponible sauf vente",
+        help="Texte imprime sur la ligne 'Delai de livraison' du devis. "
+        "Vide : date d'engagement de la commande.",
+    )
     print_with_signature = fields.Boolean(
         string="Imprimer avec signature",
         default=False,

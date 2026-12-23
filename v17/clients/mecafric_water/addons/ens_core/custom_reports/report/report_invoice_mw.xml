@@ -3,10 +3,11 @@
 
     <template id="external_layout_invoice_mw">
         <div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
-            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_mw"/>
+            <!-- M-088 D4 : facture avec en-tete = logo de la societe -->
+            <div t-if="o.print_with_header" class="header"><img t-if="o.company_id.logo" alt="Logo" style="max-height:25mm;max-width:80mm;display:block;object-fit:contain;" t-att-src="image_data_uri(o.company_id.logo)"/></div>
             <t t-out="0"/>
             <t t-call="custom_reports.external_layout_footer_mw_cg">
-                <img t-if="o.company_id.cg_image_invoice" alt="Conditions g&#233;n&#233;rales" style="display:block;width:100%;height:auto;" t-att-src="image_data_uri(o.company_id.cg_image_invoice)"/>
+                <img t-if="o.print_with_header and o.company_id.cg_image_invoice" alt="Conditions g&#233;n&#233;rales" style="display:block;width:100%;height:auto;" t-att-src="image_data_uri(o.company_id.cg_image_invoice)"/>
             </t>
         </div>
     </template>
@@ -14,7 +15,7 @@
     <template id="report_invoice_mw_document">
         <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang or 'fr_FR')"/>
         <t t-call="custom_reports.mw_styles"/>
-        <div class="page mw-doc">
+        <div t-att-class="'page mw-doc' + ('' if o.print_with_header else ' mw-plain')">
             
             <t t-set="mw_orders" t-value="o.invoice_line_ids.sale_line_ids.order_id"/>
             <t t-set="mw_pickings" t-value="o.invoice_line_ids.sale_line_ids.move_ids.filtered(lambda m: m.state == 'done' and m.picking_id.picking_type_id.code == 'outgoing').picking_id"/>
@@ -37,13 +38,14 @@
                 </td>
             </tr></table>
 
-            <t t-set="mw_columns" t-value="4"/>
+            <t t-set="mw_show_disc" t-value="o.env.user.has_group('product.group_discount_per_so_line') and any(('discount' in l._fields) and l.discount for l in o.invoice_line_ids)"/>
+            <t t-set="mw_columns" t-value="4 + (1 if mw_show_disc else 0)"/>
             <table class="mw-lines mw-lines-ens">
                 <colgroup>
                     <col/>
-                    <col/><col/><col/>
+                    <col/><col/><col t-if="mw_show_disc"/><col/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Qté</th><th>P.U. HT</th><th t-if="mw_show_disc">Remise</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.invoice_line_ids.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type in ('line_section', 'line_note')" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
@@ -51,7 +53,8 @@
                             
                             <td class="mw-description"><t t-if="o.print_with_ref and line.product_id.default_code"><span class="mw-ref-inline" t-out="line.product_id.default_code"/></t><span t-out="line.name"/></td>
                             <td class="mw-center"><span t-field="line.quantity" t-options="{'widget':'float','precision':0 if line.quantity == int(line.quantity) else 2}"/></td>
-                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="line.discount" class="mw-discount">Remise <span t-field="line.discount" t-options="{'widget':'float','precision':2}"/> %</span></td>
+                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/></td>
+                            <td t-if="mw_show_disc" class="mw-center"><t t-if="line.discount" t-out="('%.2f' % line.discount).replace('.', ',') + ' %'"/></td>
                             <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
                         </tr>
                     </t>

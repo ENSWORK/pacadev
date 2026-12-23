@@ -50,13 +50,13 @@
                         <group string="Messages">
                             <field name="intro_image_sale" widget="image" class="oe_avatar" />
                             <field name="intro_image_rfq" widget="image" class="oe_avatar" />
-                            <field name="quote_delivery_delay_text" placeholder="Disponible sauf vente" />
                         </group>
                         <group string="Conditions générales">
-                            <field name="cg_image_sale" widget="image" class="oe_avatar" invisible="print_template != 'mw'" />
-                            <field name="cg_image_invoice" widget="image" class="oe_avatar" invisible="print_template != 'mw'" />
+                            <field name="cg_image_sale" widget="image" class="oe_avatar" invisible="print_template not in ('mw', 'dm')" />
+                            <field name="cg_image_invoice" widget="image" class="oe_avatar" invisible="print_template not in ('mw', 'dm')" />
                             <field name="cg_image_delivery" widget="image" class="oe_avatar" />
-                            <field name="cg_image_purchase" widget="image" class="oe_avatar" invisible="print_template != 'mw'" />
+                            <field name="cg_image_purchase" widget="image" class="oe_avatar" invisible="print_template not in ('mw', 'dm')" />
+                            <field name="cg_image_purchase_en" widget="image" class="oe_avatar" invisible="print_template not in ('mw', 'dm')" />
                         </group>
                     </group>
 

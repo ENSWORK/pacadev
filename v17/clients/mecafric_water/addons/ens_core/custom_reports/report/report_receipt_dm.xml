@@ -44,9 +44,8 @@
                     <td style="width:14%;"/>
                     <td class="dm-partner" style="width:43%;">
                         <div class="dm-row">
-                            <span class="dm-label">Raison sociale :</span>
-                            <span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.name"/></span>
-                        </div>
+                            <span style="display:block;font-size:14pt;font-weight:700;color:#073375;line-height:1.2;padding:.5mm 0 1.5mm;"><span class="dm-namebar" style="display:inline-block;width:.6mm;height:2.5mm;background:#00aeef;margin-right:1.4mm;vertical-align:baseline;"></span><span t-field="o.partner_id.commercial_partner_id.name"/></span>
+                                                    </div>
                         <div class="dm-row">
                             <span class="dm-label">Code fournisseur :</span>
                             <span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.ref"/></span>
@@ -84,12 +83,12 @@
             <table class="dm-lines">
                 <thead>
                     <tr>
-                        <th t-if="o.print_with_line_number" style="width:6%;">N°</th>
-                        <th>Référence / Désignation</th>
-                        <th t-if="has_lots" style="width:12%;">Lot/Série</th>
-                        <th style="width:14%;">Qté commandée</th>
-                        <th style="width:14%;">Qté reçue</th>
-                        <th t-if="o.print_with_price" style="width:13%;">P.U. HT (DH)</th>
+                        <th t-if="o.print_with_line_number">N°</th>
+                        <th class="dm-th-left">Réf.<br/>Désignation</th>
+                        <th t-if="has_lots">Lot/Série</th>
+                        <th>Qté<br/>commandée</th>
+                        <th>Qté<br/>reçue</th>
+                        <th t-if="o.print_with_price">P.U. HT</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -98,12 +97,9 @@
                             <span t-out="move_index + 1"/>
                         </td>
                         <td class="dm-description">
-                            <t t-if="move.product_id.default_code">
-                                <span t-field="move.product_id.default_code"/> -
-                            </t>
-                            <span t-out="move.description_picking or move.product_id.name"/>
+                            <span t-if="move.product_id.default_code" class="dm-ref-inline" t-field="move.product_id.default_code"/>                            <span t-out="move.description_picking or move.product_id.name"/>
                         </td>
-                        <td t-if="has_lots" class="dm-center">
+                        <td t-if="has_lots" class="dm-center dm-lot">
                             <span t-out="', '.join(move.move_line_ids.filtered(lambda l: l.lot_id).mapped('lot_id.name'))"/>
                         </td>
                         <td class="dm-center">
@@ -128,9 +124,9 @@
             <t t-if="o.print_with_visa">
                 <table class="dm-signatures dm-delivery-sign">
                     <tr>
-                        <td><div class="dm-sign-box">Service Réception<img t-if="o.print_with_signature and o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" alt="Cachet utilisateur" /></div></td>
+                        <td><div class="dm-sign-box"><img t-if="o.print_with_signature and o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" alt="Cachet utilisateur" /></div></td>
                         <td style="width:8%;"/>
-                        <td><div class="dm-sign-box">Fournisseur</div></td>
+                        <td><div class="dm-sign-box"></div></td>
                     </tr>
                 </table>
             </t>

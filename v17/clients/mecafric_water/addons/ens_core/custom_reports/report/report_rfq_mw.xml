@@ -55,9 +55,7 @@
             </table>
             <!-- M-088 DP1 : pas de totaux sur la demande de prix -->
 
-            <table class="mw-signatures"><tr>
-                <td style="width:70mm;"><div class="mw-sign-box"><t t-if="o.print_with_signature"><img t-if="o.user_id.signature_image" t-att-src="image_data_uri(o.user_id.signature_image)" alt="Signature"/><img t-elif="o.company_id.stamp_image" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet"/></t></div></td>
-            </tr></table>
+            <div style="text-align:right;page-break-inside:avoid;margin-top:4mm;"><img t-if="o.print_with_signature and o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" style="max-height:35mm;max-width:70mm;display:inline-block;" alt="Signature"/></div>
 
             <div t-if="o.notes" style="margin-top:4mm;"><span t-field="o.notes"/></div>
         </div>

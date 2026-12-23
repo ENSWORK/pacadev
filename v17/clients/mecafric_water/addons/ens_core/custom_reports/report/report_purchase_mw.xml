@@ -32,13 +32,14 @@
                 </td>
             </tr></table>
 
-            <t t-set="mw_columns" t-value="4"/>
+            <t t-set="mw_show_disc" t-value="o.env.user.has_group('product.group_discount_per_so_line') and any(('discount' in l._fields) and l.discount for l in o.order_line)"/>
+            <t t-set="mw_columns" t-value="4 + (1 if mw_show_disc else 0)"/>
             <table class="mw-lines">
                 <colgroup>
                     <col/>
-                    <col/><col/><col/>
+                    <col/><col/><col t-if="mw_show_disc"/><col/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Qté</th><th>P.U. HT</th><th>Total HT</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Qté</th><th>P.U. HT</th><th t-if="mw_show_disc">Remise</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
@@ -46,7 +47,8 @@
                             
                             <td class="mw-description"><t t-if="o.print_with_ref and line.product_id.default_code"><span class="mw-ref-inline" t-out="line.product_id.default_code"/></t><span t-field="line.name"/></td>
                             <td class="mw-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}"/></td>
-                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="'discount' in line._fields and line.discount" class="mw-discount">Remise <span t-field="line.discount"/> %</span></td>
+                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/></td>
+                            <td t-if="mw_show_disc" class="mw-center"><t t-if="line.discount" t-out="('%.2f' % line.discount).replace('.', ',') + ' %'"/></td>
                             <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
                         </tr>
                     </t>
@@ -70,13 +72,7 @@
                 </table>
             </td></tr></table>
 
-            <table class="mw-signatures"><tr>
-                <td style="width:30%;"><div class="mw-sign-box">DEMANDEUR</div></td>
-                <td style="width:5%;"/>
-                <td style="width:30%;"><div class="mw-sign-box">MAGASIN</div></td>
-                <td style="width:5%;"/>
-                <td style="width:30%;"><div class="mw-sign-box">DIRECTION</div></td>
-            </tr></table>
+            <div style="text-align:right;page-break-inside:avoid;margin-top:4mm;"><img t-if="o.print_with_signature and o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" style="max-height:35mm;max-width:70mm;display:inline-block;" alt="Signature"/></div>
 
             <div t-if="o.notes" style="margin-top:4mm;"><span t-field="o.notes"/></div>
         </div>
@@ -87,6 +83,13 @@
     <template id="mw_purchase_terms_fr">
         <div class="page mw-doc mw-cgv" style="page-break-before:always;">
             <img class="mw-cgv-img" style="width:100%;" t-att-src="image_data_uri(o.company_id.cg_image_purchase)" alt="Conditions g&#233;n&#233;rales"/>
+        </div>
+    </template>
+
+    <!-- Page 2 : conditions generales d'achat (EN, image) -->
+    <template id="mw_purchase_terms_en_img">
+        <div class="page mw-doc mw-cgv" style="page-break-before:always;">
+            <img class="mw-cgv-img" style="width:100%;" t-att-src="image_data_uri(o.company_id.cg_image_purchase_en)" alt="General terms and conditions"/>
         </div>
     </template>
 
@@ -133,13 +136,14 @@
                 </td>
             </tr></table>
 
-            <t t-set="mw_columns" t-value="4"/>
+            <t t-set="mw_show_disc" t-value="o.env.user.has_group('product.group_discount_per_so_line') and any(('discount' in l._fields) and l.discount for l in o.order_line)"/>
+            <t t-set="mw_columns" t-value="4 + (1 if mw_show_disc else 0)"/>
             <table class="mw-lines">
                 <colgroup>
                     <col/>
-                    <col/><col/><col/>
+                    <col/><col/><col t-if="mw_show_disc"/><col/>
                 </colgroup>
-                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Ref.<br/></t>Description</th><th>Qty</th><th>Unit price excl.</th><th>Total excl.</th></tr></thead>
+                <thead><tr><th class="mw-th-left"><t t-if="o.print_with_ref">Ref.<br/></t>Description</th><th>Qty</th><th>Unit price excl.</th><th t-if="mw_show_disc">Discount</th><th>Total excl.</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'mw-section' if line.display_type == 'line_section' else 'mw-note'"><td t-att-colspan="mw_columns"><span t-field="line.name"/></td></tr>
@@ -147,7 +151,8 @@
                             
                             <td class="mw-description"><t t-if="o.print_with_ref and line.product_id.default_code"><span class="mw-ref-inline" t-out="line.product_id.default_code"/></t><span t-field="line.name"/></td>
                             <td class="mw-center"><span t-field="line.product_qty" t-options="{'widget':'float','precision':0 if line.product_qty == int(line.product_qty) else 2}"/></td>
-                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="'discount' in line._fields and line.discount" class="mw-discount">Discount <span t-field="line.discount"/> %</span></td>
+                            <td class="mw-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/></td>
+                            <td t-if="mw_show_disc" class="mw-center"><t t-if="line.discount" t-out="('%.2f' % line.discount).replace('.', ',') + ' %'"/></td>
                             <td class="mw-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
                         </tr>
                     </t>
@@ -171,17 +176,12 @@
                 </table>
             </td></tr></table>
 
-            <table class="mw-signatures"><tr>
-                <td style="width:30%;"><div class="mw-sign-box">REQUESTER</div></td>
-                <td style="width:5%;"/>
-                <td style="width:30%;"><div class="mw-sign-box">WAREHOUSE</div></td>
-                <td style="width:5%;"/>
-                <td style="width:30%;"><div class="mw-sign-box">MANAGEMENT</div></td>
-            </tr></table>
+            <div style="text-align:right;page-break-inside:avoid;margin-top:4mm;"><img t-if="o.print_with_signature and o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" style="max-height:35mm;max-width:70mm;display:inline-block;" alt="Signature"/></div>
 
             <div t-if="o.notes" style="margin-top:4mm;"><span t-field="o.notes"/></div>
         </div>
-        <t t-if="o.print_with_terms" t-call="custom_reports.mw_purchase_terms_en"/>
+        <t t-if="o.print_with_terms and o.company_id.cg_image_purchase_en" t-call="custom_reports.mw_purchase_terms_en_img"/>
+        <t t-elif="o.print_with_terms" t-call="custom_reports.mw_purchase_terms_en"/>
     </template>
 
     <template id="mw_purchase_terms_en">

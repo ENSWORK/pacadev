@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <template id="external_layout_header_invoice_dm">
-        <!-- DM common header: company-configured Mecafric artwork, shared with every document. -->
+        <!-- M-088 D4 : facture avec en-tete = logo de la societe (plus l'image d'en-tete). -->
         <div class="header" style="height:33mm;margin:0;padding:0;background:#fff;">
-            <t t-if="o.company_id.header_image_invoice_mec"><img alt="MECafric — Deux Mille 26" style="width:100%;max-width:100%;max-height:33mm;display:block;object-fit:contain;" t-att-src="image_data_uri(o.company_id.header_image_invoice_mec)"/></t><t t-elif="o.company_id.mec_header_type == 'image' and o.company_id.header_image_mec"><img alt="MECafric — Deux Mille 26" style="width:100%;max-width:100%;max-height:33mm;display:block;object-fit:contain;" t-att-src="image_data_uri(o.company_id.header_image_mec)"/></t>
+            <img t-if="o.company_id.logo" alt="Logo" style="max-height:25mm;max-width:80mm;display:block;object-fit:contain;" t-att-src="image_data_uri(o.company_id.logo)"/>
         </div>
     </template>
     <template id="external_layout_footer_invoice_dm">
@@ -15,7 +15,11 @@
         <div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_invoice_dm"/>
             <t t-out="0"/>
-            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_footer_invoice_dm"/>
+            <t t-set="dm_cg_h" t-value="16.8"/>
+            <t t-call="custom_reports.external_layout_footer_dm_cg">
+                <img t-if="o.print_with_header and o.company_id.cg_image_invoice" alt="Conditions g&#233;n&#233;rales" style="display:block;max-width:100%;width:auto;height:auto;margin:0 auto;" t-att-src="image_data_uri(o.company_id.cg_image_invoice)"/>
+                <t t-elif="o.print_with_header"><t t-call="custom_reports.dm_sale_styles"/><div class="dm-terms" style="border:1px solid #aeadc8 !important;margin:0;box-sizing:border-box;height:auto;"><h2>CONDITIONS GÉNÉRALES</h2><p>* Tout retard de paiement est susceptible d’entraîner l’application des pénalités et sanctions prévues par la législation marocaine en vigueur relative aux délais de paiement.</p></div></t>
+            </t>
         </div>
     </template>
     <template id="report_invoice_dm_document">
@@ -80,8 +84,30 @@
             .dm-invoice .di-terms-columns {display:block;width:100%;border:0 !important;}
             .dm-invoice .di-term-column {display:inline-block;width:49%;vertical-align:top;padding-right:4mm;border:0 !important;}
             .dm-invoice .di-terms p {margin:0;font-weight:400;}
+            /* M-088 D4 : facture sans en-tete = version noir et blanc, sans aucun fond */
+            .dm-invoice.dm-plain,.dm-invoice.dm-plain * {color:#000 !important;}
+            .dm-invoice.dm-plain .di-label:before {background:#000 !important;} .dm-invoice.dm-plain .dm-namebar {background:#000 !important;}
+            .dm-invoice.dm-plain .di-rule {background:none !important;}
+            /* M-088 lot F : style boxed allege (traits gris clair fins, trait entre les articles) */
+            .dm-invoice.dm-plain .di-lines,.dm-invoice.dm-plain .di-totals {border-collapse:collapse !important;border:.75pt solid #8a929a !important;}
+            .dm-invoice.dm-plain .di-lines th {background:#343a40 !important;color:#fff !important;text-transform:uppercase;font-weight:700 !important;border-right:.75pt solid #8a929a !important;border-bottom:1pt solid #8a929a !important;}
+            .dm-invoice.dm-plain .di-lines tbody td {background:#fff !important;color:#000 !important;border:0 !important;border-right:.75pt solid #8a929a !important;}
+            .dm-invoice.dm-plain .di-lines tbody tr:nth-child(even) td {background:#e9ecef !important;}
+            .dm-invoice.dm-plain .di-lines .di-section td {background:#5f656b !important;}
+            .dm-invoice.dm-plain .di-lines .di-section td,.dm-invoice.dm-plain .di-lines .di-section td * {color:#fff !important;}
+            .dm-invoice.dm-plain .di-totals td,.dm-invoice.dm-plain .di-total-label {background:#fff !important;color:#000 !important;border:0 !important;border-bottom:.75pt solid #8a929a !important;font-weight:700 !important;}
+            .dm-invoice.dm-plain .di-ttc td {background:#343a40 !important;}
+            .dm-invoice.dm-plain .di-ttc td,.dm-invoice.dm-plain .di-ttc td * {color:#fff !important;}
+
+        /* M-088 lot E : colonnes ajustees au contenu, comme MW ; Ref./Designation a gauche */
+        .dm-invoice table.di-lines {table-layout:auto !important;width:100% !important;}
+        .dm-invoice table.di-lines thead th {white-space:nowrap !important;padding-left:2mm !important;padding-right:2mm !important;}
+        .dm-invoice table.di-lines thead th.di-th-left {text-align:left !important;padding-left:1mm !important;}
+        .dm-invoice table.di-lines tbody td.di-center,.dm-invoice table.di-lines tbody td.di-money {width:1%;white-space:nowrap !important;padding-left:2mm !important;padding-right:2mm !important;}
+        .dm-invoice table.di-lines tbody td.dm-lot {white-space:normal !important;}
+        .dm-invoice table.di-lines tbody td.di-description {width:100%;}
         </style>
-        <div class="page dm-invoice">
+        <div t-att-class="'page dm-invoice' + ('' if o.print_with_header else ' dm-plain')">
             <h1><span class="dm-invoice-title"><t t-if="o.move_type == 'out_refund'">AVOIR<t t-if="o.state == 'cancel'"> ANNUL&#201;</t></t><t t-else="">FACTURE<t t-if="o.state == 'cancel'"> ANNUL&#201;E</t></t></span> N° <span t-if="o.name and o.name != '/'" t-field="o.name"/><span t-else="">BROUILLON</span></h1>
             <t t-set="di_orders" t-value="o.invoice_line_ids.sale_line_ids.order_id"/>
             <t t-set="di_pickings" t-value="o.invoice_line_ids.sale_line_ids.move_ids.filtered(lambda m: m.state == 'done' and m.picking_id.picking_type_id.code == 'outgoing').picking_id"/>
@@ -95,7 +121,7 @@
                 </td>
                 <td style="width:14%;"/>
                 <td class="di-client" style="width:43%;">
-                    <div class="di-meta-row"><span class="di-label">Raison sociale :</span><span class="di-value"><span t-field="o.commercial_partner_id.name"/></span></div>
+                    <div class="dm-client-name" style="font-size:14pt;font-weight:700;color:#073375;line-height:1.2;padding:.5mm 0 1.5mm;"><span class="dm-namebar" style="display:inline-block;width:.6mm;height:2.5mm;background:#00aeef;margin-right:1.4mm;vertical-align:baseline;"></span><span t-field="o.commercial_partner_id.name"/></div>
                     <div class="di-meta-row"><span class="di-label">Code client :</span><span class="di-value"><span t-field="o.commercial_partner_id.ref"/></span></div>
                     <div class="di-meta-row"><span class="di-label">Adresse :</span><span class="di-value"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))"/></span></div>
                     <div class="di-meta-row"><span class="di-label">ICE :</span><span class="di-value"><span t-field="o.commercial_partner_id.ice"/></span></div>
@@ -103,20 +129,20 @@
                 </td>
             </tr></table>
             <div class="di-rule"/>
-            <t t-set="di_columns" t-value="6 if o.print_with_ref else 5"/>
+            <t t-set="di_show_disc" t-value="o.env.user.has_group('product.group_discount_per_so_line') and any(('discount' in l._fields) and l.discount for l in o.invoice_line_ids)"/>
+            <t t-set="di_columns" t-value="5 + (1 if di_show_disc else 0)"/>
             <table class="di-lines">
-                <colgroup><col t-if="o.print_with_ref" style="width:12%;"/><col t-att-style="'width:43%;' if o.print_with_ref else 'width:55%;'"/><col style="width:7%;"/><col style="width:6%;"/><col style="width:16%;"/><col style="width:16%;"/></colgroup>
-                <thead><tr><th t-if="o.print_with_ref">Réf.</th><th>Désignation</th><th>Unité</th><th>Qté</th><th>P.U. HT (<t t-out="o.currency_id.symbol"/>)</th><th>Total HT (<t t-out="o.currency_id.symbol"/>)</th></tr></thead>
+                <thead><tr><th class="di-th-left"><t t-if="o.print_with_ref">Réf.<br/></t>Désignation</th><th>Unité</th><th>Qté</th><th>P.U. HT</th><th t-if="di_show_disc">Remise</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.invoice_line_ids.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
                         <tr t-if="line.display_type in ('line_section', 'line_note')" t-att-class="'di-section' if line.display_type == 'line_section' else 'di-note'"><td t-att-colspan="di_columns"><span t-field="line.name"/></td></tr>
                         <tr t-elif="line.display_type == 'product'">
                             <t t-set="di_code" t-value="line.product_id.default_code or (line.name.split(']', 1)[0][1:] if (line.name or '').startswith('[') and ']' in line.name else '')"/>
-                            <td t-if="o.print_with_ref" class="di-code"><span t-out="di_code"/></td>
-                            <td class="di-description"><t t-set="di_description" t-value="(line.name or '')"/><t t-if="di_description.startswith('[') and ']' in di_description" t-set="di_description" t-value="di_description.split(']', 1)[1].lstrip()"/><span t-out="di_description"/></td>
+                            <td class="di-description"><span t-if="o.print_with_ref and di_code" class="dm-ref-inline" t-out="di_code"/><t t-set="di_description" t-value="(line.name or '')"/><t t-if="di_description.startswith('[') and ']' in di_description" t-set="di_description" t-value="di_description.split(']', 1)[1].lstrip()"/><span t-out="di_description"/></td>
                             <td class="di-center"><span t-field="line.product_uom_id.name"/></td>
                             <td class="di-center"><span t-field="line.quantity" t-options="{'widget':'float','precision':0 if line.quantity == int(line.quantity) else 2}"/></td>
-                            <td class="di-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/><span t-if="line.discount" class="di-discount">Remise <span t-field="line.discount" t-options="{'widget':'float','precision':2}"/> %</span></td>
+                            <td class="di-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/></td>
+                            <td t-if="di_show_disc" class="di-center"><t t-if="line.discount" t-out="('%.2f' % line.discount).replace('.', ',') + ' %'"/></td>
                             <td class="di-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td>
                         </tr>
                     </t>
@@ -136,15 +162,14 @@
                 </table>
                 <div class="di-words"><p>Arrêtée la présente <t t-if="o.move_type == 'out_refund'">note d’avoir</t><t t-else="">facture</t> à la somme de :</p><p><span t-out="o.currency_id.with_context(lang='fr_FR').amount_to_text(o.amount_total)"/>.</p></div>
             </div>
-            <div class="di-signature">Cachet et signature MECAFRIC
+            <div class="di-signature">
                 <t t-if="o.print_with_signature"><img t-if="o.company_id.stamp_image" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet Mecafric"/></t>
             </div>
-            <div class="di-terms"><h2>CONDITIONS GÉNÉRALES</h2><div class="di-terms-columns"><div class="di-term-column"><p>* Tout retard de paiement est susceptible d’entraîner l’application des pénalités et sanctions prévues par la législation marocaine en vigueur relative aux délais de paiement.</p></div><div class="di-term-column"></div></div></div>
         </div>
     </template>
     <template id="report_invoice_dm"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="custom_reports.external_layout_invoice_dm"><t t-call="custom_reports.report_invoice_dm_document"/></t></t></t></template>
     
     <record id="action_report_invoice_dm" model="ir.actions.report">
-        <field name="name">Facture DM</field><field name="model">account.move</field><field name="report_type">qweb-pdf</field><field name="report_name">custom_reports.report_invoice_dm</field><field name="report_file">custom_reports.report_invoice_dm</field><field name="print_report_name">('Avoir - %s' if object.move_type == 'out_refund' else 'Facture - %s') % object.name</field><field name="binding_model_id" eval="False"/><field name="binding_type">report</field><field name="paperformat_id" ref="custom_reports.paperformat_dm"/>
+        <field name="name">Facture DM</field><field name="model">account.move</field><field name="report_type">qweb-pdf</field><field name="report_name">custom_reports.report_invoice_dm</field><field name="report_file">custom_reports.report_invoice_dm</field><field name="print_report_name">('Avoir - %s' if object.move_type == 'out_refund' else 'Facture - %s') % object.name</field><field name="binding_model_id" eval="False"/><field name="binding_type">report</field><field name="paperformat_id" ref="custom_reports.paperformat_dm_facture"/>
     </record>
 </odoo>

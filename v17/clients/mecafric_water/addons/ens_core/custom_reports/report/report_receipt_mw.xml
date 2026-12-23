@@ -15,7 +15,7 @@
         <div class="page mw-doc">
             
             <table class="mw-meta"><tr class="mw-head-line">
-                <td style="width:56%;"><h1><span class="mw-title-word">BON DE RÉCEPTION N° <span class="mw-ref" t-field="o.name"/></span></h1></td>
+                <td style="width:56%;"><h1><span class="mw-title-word">BON DE RÉCEPTION</span> - N° <span class="mw-ref" t-field="o.name"/></h1></td>
                 <td class="mw-partner" style="width:44%;"><div class="mw-client-name"><span class="mw-bullet"/><span t-field="o.partner_id.commercial_partner_id.name"/></div></td>
             </tr><tr>
                 <td style="width:56%;">
@@ -51,9 +51,9 @@
 
             <t t-if="o.print_with_visa">
                 <table class="mw-signatures"><tr>
-                    <td style="width:45%;"><div class="mw-sign-box">Cachet et signature SERVICE RÉCEPTION<img t-if="o.env.user.signature_image" t-att-src="image_data_uri(o.env.user.signature_image)" alt="Signature"/></div></td>
+                    <td style="width:45%;"><div class="mw-sign-box"><img t-if="o.env.user.signature_image" t-att-src="image_data_uri(o.env.user.signature_image)" alt="Signature"/></div></td>
                     <td style="width:10%;"/>
-                    <td style="width:45%;"><div class="mw-sign-box">Cachet et signature Fournisseur</div></td>
+                    <td style="width:45%;"><div class="mw-sign-box"></div></td>
                 </tr></table>
             </t>
 
