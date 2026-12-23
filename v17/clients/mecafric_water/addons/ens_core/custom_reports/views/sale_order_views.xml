@@ -17,6 +17,7 @@
             </xpath>
             <!-- Add Projet field after payment_term_id -->
             <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="delivery_delay_text"/>
                 <field name="show_projet_field" invisible="1"/>
                 <field name="projet" invisible="not show_projet_field"/>
             </xpath>

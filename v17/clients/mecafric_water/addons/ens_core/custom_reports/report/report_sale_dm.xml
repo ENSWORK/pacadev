@@ -7,11 +7,42 @@
     <template id="external_layout_footer_sale_order_dm">
         <div class="footer" style="height:24mm;margin:0;padding:0;"><t t-if="o.company_id.footer_image_mec"><img alt="Pied de page Mecafric" style="width:100%;max-width:100%;max-width:100%;max-height:24mm;display:block;object-fit:contain;object-fit:contain;"  t-att-src="image_data_uri(o.company_id.footer_image_mec)"/></t></div>
     </template>
+    <!-- M-088 D3 : pied DM avec conditions generales (meme methode que external_layout_footer_mw_cg) :
+         image des conditions visible sur la DERNIERE page seulement (sitepage/sitepages), puis bande de 23 mm
+         du pied societe. Marge basse : paperformat_dm_devis 49 / paperformat_dm_facture 41. -->
+    <template id="external_layout_footer_dm_cg">
+        <div class="m088-cg" style="page-break-inside:avoid;margin-top:5mm;"><t t-out="0"/></div>
+        <div class="footer" style="position:relative;">
+            <div style="height:23mm;margin-top:0;overflow:hidden;">
+                <t t-if="(o.print_with_header or dm_footer_always) and o.company_id.footer_image_mec">
+                    <img alt="Pied de page Mecafric" style="width:100%;max-width:100%;max-height:23mm;object-fit:contain;display:block;" t-att-src="image_data_uri(o.company_id.footer_image_mec)"/>
+                </t>
+            </div>
+            <script>
+                (function () {
+                    var q = document.location.search.substring(1).split(String.fromCharCode(38));
+                    var v = {};
+                    for (var i = q.length; i--;) { var kv = q[i].split('='); v[kv[0]] = kv[1]; }
+                    if (v.sitepage != v.sitepages) {
+                        var e = document.querySelectorAll('.dm-cg-last');
+                        for (var j = e.length; j--;) { e[j].style.visibility = 'hidden'; }
+                    }
+                })();
+            </script>
+        </div>
+    </template>
     <template id="external_layout_sale_order_dm">
         <div class="article o_report_layout_standard" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <t t-if="o.print_with_header" t-call="custom_reports.external_layout_header_sale_order_dm" />
             <t t-out="0" />
-            <t t-if="o.print_with_header" t-call="custom_reports.external_layout_footer_sale_order_dm" />
+            <t t-set="dm_cg_h" t-value="26.2"/>
+            <t t-call="custom_reports.external_layout_footer_dm_cg">
+                <img t-if="o.company_id.cg_image_sale" alt="Conditions g&#233;n&#233;rales" style="display:block;max-width:100%;width:auto;height:auto;margin:0 auto;" t-att-src="image_data_uri(o.company_id.cg_image_sale)"/>
+                <t t-else=""><t t-call="custom_reports.dm_sale_styles"/><div class="dm-terms" style="border:1px solid #aeadc8 !important;margin:0;box-sizing:border-box;height:auto;"><h2>CONDITIONS GÉNÉRALES</h2><div class="dm-terms-columns" style="border:0 !important;">
+                    <div class="dm-term-column" style="border:0 !important;"><p>* <strong>Validité de l’offre :</strong> <t t-if="o.validity_date"><t t-out="max(0, (o.validity_date - o.date_order.date()).days)" /> jours à compter de la date d’émission.</t><t t-else="">30 jours à compter de la date d’émission.</t></p><p>* <strong>Délai de livraison :</strong> à préciser selon disponibilité du stock, à compter de la réception de la commande ferme.</p></div>
+                    <div class="dm-term-column" style="border:0 !important;"><p>* <strong>Conditions commerciales :</strong> les modalités applicables sont définies d’un commun accord entre les parties.</p><p>* <strong>Réserve :</strong> toute modification de la commande ou des spécifications initiales peut entraîner une révision des conditions et du délai de livraison.</p></div>
+                </div></div></t>
+            </t>
         </div>
     </template>
     <template id="dm_sale_styles">
@@ -48,6 +79,7 @@
             .dm-lines .dm-section td {font-weight:700;background:#e1f4fd;}
             .dm-lines .dm-note td {font-style:italic;}
             .dm-discount {display:block;font-size:8.4pt;color:#8a8c8e;white-space:normal;}
+            .dm-ref-inline {display:block;margin:0;font-weight:700;}
             .dm-summary {page-break-inside:avoid;}
             .dm-totals-wrap {margin-left:62%;width:38%;}
             .dm-totals {font-size:10pt;line-height:1.2;border:0 !important;outline:0 !important;box-shadow:none !important;}
@@ -59,7 +91,7 @@
             .dm-totals .dm-amount {text-align:right !important;color:#000;white-space:nowrap;}
             .dm-totals .dm-ttc td {background:#073375;color:white;}
             .dm-totals .dm-ttc td:first-child {text-align:center !important;}
-            .dm-signature {width:70mm;height:50mm;margin:1mm 3mm 7mm;border:.3mm dashed #d9d9d9 !important;text-align:center;color:#000;padding:4mm 3mm;box-sizing:border-box;page-break-inside:avoid;font-weight:700;}
+            .dm-signature {width:70mm;height:50mm;margin:1mm 3mm 7mm;border:0 !important;text-align:center;color:#000;padding:4mm 3mm;box-sizing:border-box;page-break-inside:avoid;font-weight:700;}
             .dm-signature img {max-height:35mm;max-width:100%;display:block;margin:3mm auto 0;object-fit:contain;}
             .dm-terms {width:100%;height:18mm;margin:8mm 0 0;border:1px solid #aeadc8 !important;padding:2mm 4mm;color:#666;page-break-inside:avoid;font-size:7pt;font-weight:400;line-height:1.15;overflow:hidden;}
             .dm-terms h2 {font-family:DMTitle,Anton,sans-serif;font-weight:400;font-size:9pt;color:#202f78;text-decoration:underline;margin:0 0 1mm;}
@@ -121,6 +153,13 @@ table.no-internal-borders, .no-internal-borders tr, .no-internal-borders td, .no
 .dm-terms-columns {display:table;width:100%;border:0 !important;}
 .dm-term-column {display:table-cell;width:50%;vertical-align:top;padding:0 2mm 0 0;border:0 !important;}
 .dm-term-column + .dm-term-column {padding:0 0 0 2mm;}
+        /* M-088 lot E : colonnes ajustees au contenu, comme MW ; Ref./Designation a gauche */
+        .dm-quote table.dm-lines {table-layout:auto !important;width:100% !important;}
+        .dm-quote table.dm-lines thead th {white-space:nowrap !important;padding-left:2mm !important;padding-right:2mm !important;}
+        .dm-quote table.dm-lines thead th.dm-th-left {text-align:left !important;padding-left:1mm !important;}
+        .dm-quote table.dm-lines tbody td.dm-center,.dm-quote table.dm-lines tbody td.dm-money {width:1%;white-space:nowrap !important;padding-left:2mm !important;padding-right:2mm !important;}
+        .dm-quote table.dm-lines tbody td.dm-lot {white-space:normal !important;}
+        .dm-quote table.dm-lines tbody td.dm-description {width:100%;}
 </style>
     </template>
     <template id="dm_sale_body">
@@ -131,12 +170,12 @@ table.no-internal-borders, .no-internal-borders tr, .no-internal-borders td, .no
                 <td class="dm-left" style="border:0 !important;">
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Date de l’offre :</span><span class="dm-value"><span t-field="o.date_order" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Validité de l’offre :</span><span class="dm-value"><span t-if="o.validity_date" t-field="o.validity_date" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
-                    <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Délai de livraison :</span><span class="dm-value"><span t-if="o.commitment_date" t-field="o.commitment_date" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
+                    <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Délai de livraison :</span><span class="dm-value"><t t-if="o.delivery_delay_text"><span t-field="o.delivery_delay_text" /></t><span t-elif="o.commitment_date" t-field="o.commitment_date" t-options="{'format':'dd/MM/yyyy'}" /></span></div>
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Mode de paiement :</span><span class="dm-value"><span t-field="o.payment_term_id.name" /></span></div>
                 </td>
                 <td class="dm-gap" style="border:0 !important;" />
                 <td class="dm-right" style="border:0 !important;">
-                    <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Raison sociale :</span><span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.name" /></span></div>
+                    <div class="dm-client-name" style="font-size:14pt;font-weight:700;color:#073375;line-height:1.2;padding:.5mm 0 1.5mm;"><span class="dm-namebar" style="display:inline-block;width:.6mm;height:2.5mm;background:#00aeef;margin-right:1.4mm;vertical-align:baseline;"></span><span t-field="o.partner_id.commercial_partner_id.name" /></div>
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Code client :</span><span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.ref" /></span></div>
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">Adresse :</span><span class="dm-value"><span t-out="', '.join(filter(None, [o.partner_id.street, o.partner_id.street2, o.partner_id.zip, o.partner_id.city]))" /></span></div>
                     <div class="dm-meta-row"><span class="dm-marker" /><span class="dm-meta-label">ICE :</span><span class="dm-value"><span t-field="o.partner_id.commercial_partner_id.ice" /></span></div>
@@ -146,24 +185,21 @@ table.no-internal-borders, .no-internal-borders tr, .no-internal-borders td, .no
             <div class="dm-intro" t-if="o.company_id.intro_image_sale"><img t-if="o.company_id.intro_image_sale" t-att-src="image_data_uri(o.company_id.intro_image_sale)" alt="Nous vous remercions pour l’intérêt que vous portez à nos solutions et avons le plaisir de vous soumettre ci-dessous notre meilleure offre commerciale." /></div>
             <t t-set="dm_lines" t-value="o.order_line.filtered(lambda l: not l.display_type)" />
             <t t-set="dm_show_availability" t-value="bool(dm_lines.filtered(lambda l: l.ourdelai))" />
-            <t t-set="dm_columns" t-value="(7 if dm_with_ref else 6) if dm_show_availability else (6 if dm_with_ref else 5)" />
+            <t t-set="dm_show_disc" t-value="o.env.user.has_group('product.group_discount_per_so_line') and any(('discount' in l._fields) and l.discount for l in o.order_line)" />
+            <t t-set="dm_columns" t-value="5 + (1 if dm_show_availability else 0) + (1 if dm_show_disc else 0)" />
             <table class="dm-lines no-internal-borders" style="border:0 !important;outline:0 !important;">
-                <colgroup>
-                    <col t-if="dm_with_ref" style="width:13%" />
-                    <col t-att-style="'width:36.2%' if dm_with_ref and dm_show_availability else ('width:49.2%' if dm_show_availability else ('width:48.5%' if dm_with_ref else 'width:61.5%'))" />
-                    <col t-if="dm_show_availability" style="width:12.3%" /><col style="width:6.8%" /><col style="width:5.2%" /><col style="width:13%" /><col style="width:13.5%" />
-                </colgroup>
-                <thead><tr><th t-if="dm_with_ref">Réf.</th><th>Désignation</th><th t-if="dm_show_availability">Disponibilité</th><th>Unité</th><th>Qté</th><th>P.U. HT (<t t-out="o.currency_id.symbol" />)</th><th>Total HT (<t t-out="o.currency_id.symbol" />)</th></tr></thead>
+                <thead><tr><th class="dm-th-left"><t t-if="dm_with_ref">Réf.<br/></t>Désignation</th><th t-if="dm_show_availability">Disponibilité</th><th>Unité</th><th>Qté</th><th>P.U. HT</th><th t-if="dm_show_disc">Remise</th><th>Total HT</th></tr></thead>
                 <tbody>
                     <t t-foreach="o.order_line" t-as="line">
                         <tr t-if="line.display_type" t-att-class="'dm-section' if line.display_type == 'line_section' else 'dm-note'"><td t-att-colspan="dm_columns"><span t-field="line.name" /></td></tr>
                         <tr t-else="">
-                            <t t-set="dm_line_code" t-value="line.product_id.default_code or (line.name.split(']', 1)[0][1:] if (line.name or '').startswith('[') and ']' in line.name else '')" /><td t-if="dm_with_ref" class="dm-center dm-code"><span t-out="dm_line_code" /></td>
-                            <td class="dm-description"><t t-set="dm_code_prefix" t-value="'[%s] ' % dm_line_code if dm_line_code else ''" /><t t-set="dm_description" t-value="line.name[len(dm_code_prefix):] if dm_code_prefix and line.name.startswith(dm_code_prefix) else (line.name or '')" /><t t-set="dm_description_parts" t-value="dm_description.split('\n')" /><span t-out="'\n'.join(part for i, part in enumerate(dm_description_parts) if i == 0 or not part.strip() or part.strip() != dm_description_parts[i - 1].strip())" /></td>
+                            <t t-set="dm_line_code" t-value="line.product_id.default_code or (line.name.split(']', 1)[0][1:] if (line.name or '').startswith('[') and ']' in line.name else '')" />
+                            <td class="dm-description"><span t-if="dm_with_ref and dm_line_code" class="dm-ref-inline" t-out="dm_line_code" /><t t-set="dm_code_prefix" t-value="'[%s] ' % dm_line_code if dm_line_code else ''" /><t t-set="dm_description" t-value="line.name[len(dm_code_prefix):] if dm_code_prefix and line.name.startswith(dm_code_prefix) else (line.name or '')" /><t t-set="dm_description_parts" t-value="dm_description.split('\n')" /><span t-out="'\n'.join(part for i, part in enumerate(dm_description_parts) if i == 0 or not part.strip() or part.strip() != dm_description_parts[i - 1].strip())" /></td>
                             <td t-if="dm_show_availability" class="dm-center"><span t-field="line.ourdelai" /></td>
                             <td class="dm-center dm-unit"><span t-field="line.product_uom.name" /></td>
                             <td class="dm-center dm-qty"><span t-field="line.product_uom_qty" t-options="{'widget':'float','precision':0 if line.product_uom_qty == int(line.product_uom_qty) else 2}" /></td>
-                            <td class="dm-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}" /><span t-if="line.discount" class="dm-discount">Remise <span t-field="line.discount" t-options="{'widget':'float','precision':2}" /> %</span></td>
+                            <td class="dm-money"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}" /></td>
+                            <td t-if="dm_show_disc" class="dm-center"><t t-if="line.discount" t-out="('%.2f' % line.discount).replace('.', ',') + ' %'" /></td>
                             <td class="dm-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}" /></td>
                         </tr>
                     </t>
@@ -180,18 +216,14 @@ table.no-internal-borders, .no-internal-borders tr, .no-internal-borders td, .no
                     <tr t-if="not dm_tax_totals.get('groups_by_subtotal')" style="border:0 !important;"><td class="dm-label" style="border:0 !important;">TVA</td><td class="dm-amount" style="border:0 !important;"><span t-field="o.amount_tax" t-options="{'widget':'float','precision':2}" /></td></tr>
                     <tr class="dm-ttc" style="border:0 !important;"><td style="border:0 !important;">TOTAL TTC</td><td class="dm-amount" style="border:0 !important;"><span t-field="o.amount_total" t-options="{'widget':'float','precision':2}" /> <span t-field="o.currency_id.symbol" /></td></tr>
                 </table></div>
-                <div class="dm-signature">Cachet et signature MECAFRIC
-                    <t t-if="o.print_with_signature"><img t-if="o.user_id.signature_image" t-att-src="image_data_uri(o.user_id.signature_image)" alt="Signature utilisateur" /><img t-elif="o.company_id.stamp_image" t-att-src="image_data_uri(o.company_id.stamp_image)" alt="Cachet Mecafric" /></t>
+                <div class="dm-signature">
+                    <t t-if="o.print_with_signature"><img t-if="o.create_uid.signature_image" t-att-src="image_data_uri(o.create_uid.signature_image)" alt="Cachet utilisateur" /></t>
                 </div>
-                <div class="dm-terms" style="border:1px solid #aeadc8 !important;"><h2>CONDITIONS GÉNÉRALES</h2><div class="dm-terms-columns" style="border:0 !important;">
-                    <div class="dm-term-column" style="border:0 !important;"><p>* <strong>Validité de l’offre :</strong> <t t-if="o.validity_date"><t t-out="max(0, (o.validity_date - o.date_order.date()).days)" /> jours à compter de la date d’émission.</t><t t-else="">30 jours à compter de la date d’émission.</t></p><p>* <strong>Délai de livraison :</strong> à préciser selon disponibilité du stock, à compter de la réception de la commande ferme.</p></div>
-                    <div class="dm-term-column" style="border:0 !important;"><p>* <strong>Conditions commerciales :</strong> les modalités applicables sont définies d’un commun accord entre les parties.</p><p>* <strong>Réserve :</strong> toute modification de la commande ou des spécifications initiales peut entraîner une révision des conditions et du délai de livraison.</p></div>
-                </div></div>
             </div>
         </div>
     </template>
     <template id="report_sale_order_dm_document"><t t-set="dm_with_ref" t-value="True" /><t t-call="custom_reports.dm_sale_body" /></template>
     <template id="report_sale_order_dm"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="custom_reports.external_layout_sale_order_dm"><t t-call="custom_reports.report_sale_order_dm_document" /></t></t></t></template>
-    <record id="paperformat_dm_sale" model="report.paperformat"><field name="name">Devis DM Mecafric A4</field><field name="default" eval="False" /><field name="format">A4</field><field name="orientation">Portrait</field><field name="margin_top">40</field><field name="margin_bottom">23</field><field name="margin_left">7</field><field name="margin_right">7</field><field name="header_line" eval="False" /><field name="header_spacing">35</field><field name="dpi">90</field></record>
-    <record id="action_report_sale_order_dm" model="ir.actions.report"><field name="name">Devis DM</field><field name="model">sale.order</field><field name="report_type">qweb-pdf</field><field name="report_name">custom_reports.report_sale_order_dm</field><field name="report_file">custom_reports.report_sale_order_dm</field><field name="print_report_name">'Devis - %s' % object.name</field><field name="binding_model_id" eval="False" /><field name="binding_type">report</field><field name="paperformat_id" ref="custom_reports.paperformat_dm_sale" /></record>
+    
+    <record id="action_report_sale_order_dm" model="ir.actions.report"><field name="name">Devis DM</field><field name="model">sale.order</field><field name="report_type">qweb-pdf</field><field name="report_name">custom_reports.report_sale_order_dm</field><field name="report_file">custom_reports.report_sale_order_dm</field><field name="print_report_name">'Devis - %s' % object.name</field><field name="binding_model_id" eval="False" /><field name="binding_type">report</field><field name="paperformat_id" ref="custom_reports.paperformat_dm_devis" /></record>
 </odoo>

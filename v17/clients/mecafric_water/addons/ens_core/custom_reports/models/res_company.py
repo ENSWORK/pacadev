@@ -50,9 +50,14 @@ class ResCompany(models.Model):
         help="Imprimee en bas du bon de livraison. Laisser vide : aucune.",
     )
     cg_image_purchase = fields.Binary(
-        string="Conditions generales Bon de commande",
+        string="Conditions generales Bon de commande (FR)",
         attachment=True,
         help="Page 2 du bon de commande quand l'option \"Imprimer avec conditions generales\" est cochee. Laisser vide : aucune.",
+    )
+    cg_image_purchase_en = fields.Binary(
+        string="Conditions generales Bon de commande (EN)",
+        attachment=True,
+        help="Page 2 du bon de commande en anglais quand l'option \"Imprimer avec conditions generales\" est cochee. Laisser vide : aucune.",
     )
 
     print_template = fields.Selection(

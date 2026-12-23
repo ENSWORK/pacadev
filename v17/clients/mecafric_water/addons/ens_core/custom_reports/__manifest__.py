@@ -1,6 +1,6 @@
 {
     "name": "Enswork Reports - Mecafric Water",
-    "version": "17.0.1.50.0",
+    "version": "17.0.1.58.8",
     "category": "Sales",
     "summary": "Rapports Enswork (DB/ENS/MEC/WATER historiques) + modeles MW dedies",
     "author": "ENSWORK",
@@ -69,6 +69,7 @@
         "report/report_purchase_disable.xml",
         "report/report_rfq_disable.xml",
         "report/report_odoo_native_disable.xml",
+        "report/report_native_routed_menus.xml",
         "report/report_sale_disable.xml",
         "report/report_delivery_dynamic.xml",
         "report/report_invoice_dynamic.xml",

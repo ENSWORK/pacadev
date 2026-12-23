@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- M-088 : menus d'impression standard conserves sur demande du dirigeant (repris de la copie mecafric, memes identifiants). -->
+    <!-- M-088 lot F : bon de retour aux modeles DM / MW (gabarit du BL en mode retour, pied du bon de reception) ;
+         les autres modeles gardent le bon de retour standard d'Odoo. -->
+    <template id="report_return_dynamic">
+        <t t-set="m088_return" t-value="True"/>
+        <t t-if="docs and all(d.company_id.print_template in ('dm', 'mw') for d in docs)">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-if="o.company_id.print_template == 'dm'">
+                        <t t-call="custom_reports.external_layout_receipt_dm"><t t-call="custom_reports.report_delivery_dm_document"/></t>
+                    </t>
+                    <t t-else="">
+                        <t t-call="custom_reports.external_layout_receipt_mw"><t t-call="custom_reports.report_delivery_mw_document"/></t>
+                    </t>
+                </t>
+            </t>
+        </t>
+        <t t-else="" t-call="stock.report_return_slip"/>
+    </template>
+
+    <record id="action_report_return_native_routed" model="ir.actions.report">
+        <field name="name">Print Bon de Retour</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reports.report_return_dynamic</field>
+        <field name="report_file">custom_reports.report_return_dynamic</field>
+        <field name="print_report_name">'Bon de retour - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_internal_native_routed" model="ir.actions.report">
+        <field name="name">Print Mouvement Interne</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock.report_picking</field>
+        <field name="report_file">stock.report_picking</field>
+        <field name="print_report_name">'Mouvement - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

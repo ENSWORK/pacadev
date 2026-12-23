@@ -19,6 +19,20 @@ MW_DYNAMIC = {
     'custom_reports.report_receipt_dynamic': 'custom_reports.paperformat_mw',
     'custom_reports.report_purchase_dynamic': 'custom_reports.paperformat_mw',
     'custom_reports.report_rfq_dynamic': 'custom_reports.paperformat_mw',
+    'custom_reports.report_return_dynamic': 'custom_reports.paperformat_mw',
+}
+
+
+# Meme aiguillage pour le modele DM (M-088) : format DM commun, sauf devis et facture
+# (marge basse agrandie pour l'image des conditions generales en pied de derniere page).
+DM_DYNAMIC = {
+    'custom_reports.report_sale_dynamic': 'custom_reports.paperformat_dm_devis',
+    'custom_reports.report_invoice_dynamic': 'custom_reports.paperformat_dm_facture',
+    'custom_reports.report_delivery_dynamic': 'custom_reports.paperformat_dm',
+    'custom_reports.report_receipt_dynamic': 'custom_reports.paperformat_dm',
+    'custom_reports.report_purchase_dynamic': 'custom_reports.paperformat_dm',
+    'custom_reports.report_rfq_dynamic': 'custom_reports.paperformat_dm',
+    'custom_reports.report_return_dynamic': 'custom_reports.paperformat_dm',
 }
 
 
@@ -43,6 +57,10 @@ class IrActionsReport(models.Model):
                 return act.paperformat_id
         if len(self) == 1 and self.report_name in MW_DYNAMIC and self.env.company.print_template == 'mw':
             pf = self.env.ref(MW_DYNAMIC[self.report_name], raise_if_not_found=False)
+            if pf:
+                return pf
+        if len(self) == 1 and self.report_name in DM_DYNAMIC and self.env.company.print_template == 'dm':
+            pf = self.env.ref(DM_DYNAMIC[self.report_name], raise_if_not_found=False)
             if pf:
                 return pf
         return super().get_paperformat()
