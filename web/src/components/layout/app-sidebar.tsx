@@ -1,6 +1,6 @@
 'use client'
 
-import { LayoutDashboard, Building2, Briefcase, GitBranch, Brain, Shield, Activity, ShieldCheck, Wifi, WifiOff } from 'lucide-react'
+import { LayoutDashboard, Building2, Briefcase, ListChecks, GitBranch, Brain, Shield, Activity, ShieldCheck, Wifi, WifiOff } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -18,18 +18,24 @@ import {
 } from '@/components/ui/sidebar'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { Target, History, Settings, Gauge } from 'lucide-react'
 import { useAppStore, type AppView } from '@/lib/store'
 import type { UserRole } from '@/lib/types'
 
-const navItems: { key: AppView; label: string; icon: React.ElementType }[] = [
-  { key: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-  { key: 'clients', label: 'Clients', icon: Building2 },
-  { key: 'workspace', label: 'Workspace', icon: Briefcase },
-  { key: 'pipeline', label: 'Pipeline CI/CD', icon: GitBranch },
-  { key: 'ai', label: 'IA & Risque', icon: Brain },
-  { key: 'backup', label: 'Backup', icon: Shield },
-  { key: 'observability', label: 'Observabilité', icon: Activity },
-  { key: 'audit', label: 'Audit', icon: ShieldCheck },
+const navItems: { key: AppView; label: string; icon: React.ElementType; groupe: string }[] = [
+  { key: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, groupe: 'Développement' },
+  { key: 'clients', label: 'Clients', icon: Building2, groupe: 'Développement' },
+  { key: 'workspace', label: 'Espace de travail', icon: Briefcase, groupe: 'Développement' },
+  { key: 'operations', label: 'Tâches Odoo', icon: ListChecks, groupe: 'Suivi des tâches' },
+  { key: 'pipeline', label: 'Chaîne de livraison', icon: GitBranch, groupe: 'Développement' },
+  { key: 'ai', label: 'Centre IA et risque', icon: Brain, groupe: 'ENSWORK-Pilot' },
+  { key: 'missions', label: 'Missions et jalons', icon: Target, groupe: 'ENSWORK-Pilot' },
+  { key: 'activite', label: 'Chronologie et dépenses', icon: History, groupe: 'ENSWORK-Pilot' },
+  { key: 'outils', label: 'Outils et paramétrage', icon: Settings, groupe: 'Paramétrage' },
+  { key: 'conso', label: 'Consommation IA', icon: Gauge, groupe: 'ENSWORK-Pilot' },
+  { key: 'backup', label: 'Sauvegardes', icon: Shield, groupe: 'Développement' },
+  { key: 'observability', label: 'Surveillance', icon: Activity, groupe: 'Développement' },
+  { key: 'audit', label: 'Journal d’audit', icon: ShieldCheck, groupe: 'Développement' },
 ]
 
 const roleLabels: Record<UserRole, string> = {
@@ -45,6 +51,8 @@ const roleColors: Record<UserRole, string> = {
   admin: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
   client: 'bg-slate-100 text-slate-800 dark:bg-slate-900/40 dark:text-slate-300',
 }
+
+const GROUPES = ['Développement', 'Suivi des tâches', 'ENSWORK-Pilot', 'Paramétrage']
 
 export function AppSidebar() {
   const { currentView, setCurrentView, wsConnected, unreadAlerts, userRole } = useAppStore()
@@ -66,11 +74,12 @@ export function AppSidebar() {
       <SidebarSeparator />
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+        {GROUPES.map((g) => (
+        <SidebarGroup key={g}>
+          <SidebarGroupLabel>{g}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
+              {navItems.filter((i) => i.groupe === g).map((item) => (
                 <SidebarMenuItem key={item.key}>
                   <SidebarMenuButton
                     isActive={currentView === item.key}
@@ -88,6 +97,7 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarFooter>

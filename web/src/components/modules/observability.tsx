@@ -335,10 +335,6 @@ export function ObservabilityModule() {
                 <span className="text-2xl font-bold">45%</span>
               </div>
               <Progress value={45} className="h-1.5" />
-              <Button variant="ghost" size="sm" className="w-full text-xs h-7" onClick={() => window.open('https://grafana.enswork.local/d/cpu-dashboard', '_blank')}>
-                <ExternalLink className="size-3 mr-1" />
-                Voir dans Grafana
-              </Button>
             </CardContent>
           </Card>
 
@@ -353,10 +349,6 @@ export function ObservabilityModule() {
                 <span className="text-2xl font-bold text-amber-600">72%</span>
               </div>
               <Progress value={72} className="h-1.5 [&>div]:bg-amber-500" />
-              <Button variant="ghost" size="sm" className="w-full text-xs h-7" onClick={() => window.open('https://grafana.enswork.local/d/memory-dashboard', '_blank')}>
-                <ExternalLink className="size-3 mr-1" />
-                Voir dans Grafana
-              </Button>
             </CardContent>
           </Card>
 
@@ -373,10 +365,6 @@ export function ObservabilityModule() {
                 </span>
               </div>
               <Progress value={23} className="h-1.5" />
-              <Button variant="ghost" size="sm" className="w-full text-xs h-7" onClick={() => window.open('https://grafana.enswork.local/d/db-dashboard', '_blank')}>
-                <ExternalLink className="size-3 mr-1" />
-                Voir dans Grafana
-              </Button>
             </CardContent>
           </Card>
 
@@ -393,10 +381,6 @@ export function ObservabilityModule() {
                 </span>
               </div>
               <Progress value={57} className="h-1.5" />
-              <Button variant="ghost" size="sm" className="w-full text-xs h-7" onClick={() => window.open('https://grafana.enswork.local/d/requests-dashboard', '_blank')}>
-                <ExternalLink className="size-3 mr-1" />
-                Voir dans Grafana
-              </Button>
             </CardContent>
           </Card>
         </div>

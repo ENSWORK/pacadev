@@ -5,7 +5,6 @@
 #   - pacadev.local / web.pacadev.local → Interface Web PACADEV (Next.js)
 #   - ws.pacadev.local                  → WebSocket service PACADEV (Socket.io)
 #   - dashboard.pacadev.local           → Streamlit operator dashboard (Phase 6)
-#   - grafana.pacadev.local             → Grafana monitoring stack
 
 http:
   routers:
@@ -30,12 +29,26 @@ http:
         - web
       service: pacadev-dashboard-svc
 
-    # Grafana monitoring.
-    pacadev-grafana:
-      rule: "Host(`grafana.pacadev.local`)"
+    # Portainer : gestion des conteneurs (M-029).
+    enswork-portainer:
+      rule: "Host(`portainer.pacadev.local`)"
       entryPoints:
         - web
-      service: pacadev-grafana-svc
+      service: enswork-portainer-svc
+
+    # Hindsight : memoire des agents (M-029).
+    enswork-hindsight:
+      rule: "Host(`hindsight.pacadev.local`)"
+      entryPoints:
+        - web
+      service: enswork-hindsight-svc
+
+    # Temporal : interface web de l orchestrateur (M-029).
+    enswork-temporal-ui:
+      rule: "Host(`temporal.pacadev.local`)"
+      entryPoints:
+        - web
+      service: enswork-temporal-ui-svc
 
   services:
     pacadev-web-svc:
@@ -53,7 +66,17 @@ http:
         servers:
           - url: "http://host.docker.internal:8501"
 
-    pacadev-grafana-svc:
+    enswork-portainer-svc:
       loadBalancer:
         servers:
-          - url: "http://host.docker.internal:3005"
+          - url: "http://enswork-portainer:9000"
+
+    enswork-hindsight-svc:
+      loadBalancer:
+        servers:
+          - url: "http://enswork-hindsight:9999"
+
+    enswork-temporal-ui-svc:
+      loadBalancer:
+        servers:
+          - url: "http://enswork-temporal-ui:8080"
